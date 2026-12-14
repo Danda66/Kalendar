@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Naše věci">
+<title>Naše věci</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --card2:#1c2230; --border:#262c36; --track:#21262d;
+    --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --ok:#3fb950; --warn:#f0883e; --danger:#f85149;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:15px}
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  .hidden{display:none!important}
+
+  /* Header */
+  header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 16px}
+  .brand{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+  h1{font-size:26px;font-weight:700}
+  .ghost{background:none;border:1px solid var(--border);border-radius:10px;padding:6px 12px;color:var(--muted);cursor:pointer}
+  .ghost:hover{background:var(--card2)}
+
+  /* Tabs */
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:4px;margin-bottom:14px}
+  .tab{flex:1;border:none;background:none;padding:10px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:600}
+  .tab.active{background:var(--accent);color:#0d1117}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+  .label{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+
+  /* Form */
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input,select{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0}
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .grow{flex:1 1 180px}
+  .btn{background:var(--accent);color:#0d1117;border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+  .btn:disabled{opacity:.5}
+  .more{margin-top:8px}
+
+  /* Chips */
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{border:1px solid var(--border);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--muted);font-size:13px}
+  .chip.active{border-color:var(--accent);color:var(--text);background:var(--card2)}
+
+  /* Tasks */
+  .group-title{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin:14px 4px 6px;text-transform:uppercase;letter-spacing:.05em}
+  .group-title.late{color:var(--danger)} .group-title.today{color:var(--warn)}
+  .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+  .item.done .title{text-decoration:line-through;color:var(--muted)}
+  .check{width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);background:none;cursor:pointer;flex:none;display:grid;place-items:center;font-size:13px;color:#0d1117}
+  .check.on{background:var(--ok);border-color:var(--ok)}
+  .body{flex:1;min-width:0}
+  .title{word-break:break-word}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:12px;color:var(--muted)}
+  .who{display:inline-flex;align-items:center;gap:4px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .prio1{color:var(--danger);font-weight:700}
+  .late-txt{color:var(--danger)}
+  .x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 6px;border-radius:8px}
+  .x:hover{background:var(--card2);color:var(--danger)}
+  .empty{text-align:center;color:var(--muted);padding:24px 0}
+
+  /* Calendar */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cal-head h2{font-size:18px}
+  .nav{display:flex;gap:6px}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .wd{text-align:center;font-size:11px;color:var(--muted);font-weight:700;padding:4px 0}
+  .day{aspect-ratio:1/1;border-radius:10px;border:1px solid transparent;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;padding:0}
+  .day.other{opacity:.35}
+  .day.today{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .day.sel{background:var(--accent);color:#0d1117;font-weight:700}
+  .dots{display:flex;gap:2px;height:6px}
+  .dots .dot{width:5px;height:5px}
+  .time{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;font-size:13px;min-width:44px}
+
+  /* Login */
+  .login{max-width:360px;margin:12vh auto 0}
+  .login h1{margin-bottom:4px}
+  .login p{color:var(--muted);margin-bottom:18px}
+  .login input{width:100%;margin-bottom:10px}
+  .login .btn{width:100%}
+  .err{color:var(--danger);font-size:13px;min-height:18px;margin-top:8px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--border);padding:10px 16px;border-radius:12px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- Přihlášení -->
+  <section id="login" class="login hidden">
+    <div class="brand">NAŠE VĚCI</div>
+    <h1>Ahoj 👋</h1>
+    <p>Přihlas se ke společným úkolům a kalendáři.</p>
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+      <input id="password" type="password" placeholder="Heslo" autocomplete="current-password" required>
+      <button class="btn" type="submit">Přihlásit</button>
+      <div class="err" id="loginErr" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- Aplikace -->
+  <section id="main" class="hidden">
+    <header>
+      <div>
+        <div class="brand">NAŠE VĚCI</div>
+        <h1 id="hello">Ahoj</h1>
+      </div>
+      <button class="ghost" id="logout" type="button">Odhlásit</button>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="tasks" type="button">✓ Úkoly</button>
+      <button class="tab" data-tab="cal" type="button">📅 Kalendář</button>
+    </nav>
+
+    <!-- ÚKOLY -->
+    <div id="tab-tasks">
+      <div class="card">
+        <form id="taskForm">
+          <div class="row">
+            <input id="tTitle" class="grow" placeholder="Co je potřeba udělat?" maxlength="200" required>
+            <button class="btn" type="submit">Přidat</button>
+          </div>
+          <div class="row more">
+            <input id="tDate" type="date" aria-label="Termín">
+            <select id="tWho" aria-label="Pro koho"></select>
+            <select id="tPrio" aria-label="Priorita">
+              <option value="2">Normální</option>
+              <option value="1">🔴 Důležité</option>
+              <option value="3">Klidně počká</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="chips" id="filters"></div>
+      <div id="taskList"></div>
+    </div>
+
+    <!-- KALENDÁŘ -->
+    <div id="tab-cal" class="hidden">
+      <div class="card">
+        <div class="cal-head">
+          <h2 id="monthTitle"></h2>
+          <div class="nav">
+            <button class="ghost" id="prevM" type="button" aria-label="Předchozí měsíc">‹</button>
+            <button class="ghost" id="todayBtn" type="button">Dnes</button>
+            <button class="ghost" id="nextM" type="button" aria-label="Další měsíc">›</button>
+          </div>
+        </div>
+        <div class="grid" id="calGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="label" id="dayTitle"></div>
+        <div id="dayList"></div>
+        <form id="eventForm" class="more">
+          <div class="row">
+            <input id="eTitle" class="grow" placeholder="Nová událost…" maxlength="200" required>
+            <input id="eTime" type="time" aria-label="Čas (prázdné = celý den)">
+            <select id="eWho" aria-label="Čí událost"></select>
+            <button class="btn" type="submit">+</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ====== KONFIGURACE - vyplň ze Supabase: Project Settings -> API ====== */
+const SUPABASE_URL = "https://odksjmipazhzyflpgbjw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_M-KLnNBEXnCMttJX6R0NZg_ch3WGHET";
+/* ===================================================================== */
+
+(() => {
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = (id) => document.getElementById(id);
+
+  const DNY = ["Ne","Po","Út","St","Čt","Pá","So"];
+  const MESICE = ["Leden","Únor","Březen","Duben","Květen","Červen","Červenec","Srpen","Září","Říjen","Listopad","Prosinec"];
+  const MESICE_GEN = ["ledna","února","března","dubna","května","června","července","srpna","září","října","listopadu","prosince"];
+  const BOTH_COLOR = "#a371f7";
+
+  const state = {
+    user: null, members: [], tasks: [], events: [],
+    filter: "all", showDone: false,
+    month: firstOfMonth(new Date()), selected: ymd(new Date()),
+    started: false, channel: null,
+  };
+
+  /* ---------- pomocné ---------- */
+  function ymd(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+  function firstOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+  function parseYmd(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+  function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function member(id){ return state.members.find(m => m.user_id === id); }
+  function whoHtml(id){
+    const m = member(id);
+    return `<span class="who"><span class="dot" style="background:${m ? esc(m.color) : BOTH_COLOR}"></span>${m ? esc(m.name) : "Oba"}</span>`;
+  }
+  function niceDate(s){
+    const today = ymd(new Date());
+    const tmr = ymd(new Date(Date.now() + 864e5));
+    if (s === today) return "dnes";
+    if (s === tmr) return "zítra";
+    const d = parseYmd(s);
+    return `${DNY[d.getDay()]} ${d.getDate()}. ${d.getMonth()+1}.`;
+  }
+  function toast(msg){
+    const t = document.createElement("div");
+    t.className = "toast"; t.textContent = msg; t.setAttribute("role","status");
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2500);
+  }
+  async function run(promise, okMsg){
+    const { error } = await promise;
+    if (error){ console.error(error); toast("Chyba: " + error.message); return false; }
+    if (okMsg) toast(okMsg);
+    return true;
+  }
+
+  /* ---------- přihlášení ---------- */
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("loginErr").textContent = "";
+    const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+    if (error) $("loginErr").textContent = "Špatný e-mail nebo heslo.";
+  });
+  $("logout").addEventListener("click", () => sb.auth.signOut());
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    if (session?.user) start(session.user); else showLogin();
+  });
+
+  function showLogin(){
+    state.started = false; state.user = null;
+    if (state.channel){ sb.removeChannel(state.channel); state.channel = null; }
+    $("main").classList.add("hidden"); $("login").classList.remove("hidden");
+  }
+
+  async function start(user){
+    if (state.started && state.user?.id === user.id) return;
+    state.started = true; state.user = user;
+    $("login").classList.add("hidden"); $("main").classList.remove("hidden");
+
+    const { data, error } = await sb.from("members").select("*").order("name");
+    if (error || !data?.some(m => m.user_id === user.id)){
+      $("hello").textContent = "Účet není přiřazený";
+      $("taskList").innerHTML = `<div class="empty">Tvůj účet ještě není v tabulce <b>members</b>. Spusť members.sql v Supabase.</div>`;
+      return;
+    }
+    state.members = data;
+    $("hello").textContent = `Ahoj, ${member(user.id).name} 👋`;
+    fillSelects(); renderFilters();
+    await loadAll();
+
+    state.channel = sb.channel("zmeny")
+      .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, loadAll)
+      .on("postgres_changes", { event: "*", schema: "public", table: "events" }, loadAll)
+      .subscribe();
+  }
+
+  let loading = null;
+  async function loadAll(){
+    if (loading) return loading;
+    loading = (async () => {
+      const since = new Date(); since.setDate(since.getDate() - 120);
+      const [t, e] = await Promise.all([
+        sb.from("tasks").select("*").order("created_at"),
+        sb.from("events").select("*").gte("start_at", since.toISOString()).order("start_at"),
+      ]);
+      if (t.error || e.error){ toast("Nepodařilo se načíst data"); console.error(t.error || e.error); }
+      state.tasks = t.data || []; state.events = e.data || [];
+      renderTasks(); renderCalendar();
+    })();
+    try { await loading; } finally { loading = null; }
+  }
+
+  // Když se appka vrátí z pozadí (mobil), načti čerstvá data
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && state.started) loadAll(); });
+
+  /* ---------- záložky ---------- */
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
+    $("tab-tasks").classList.toggle("hidden", b.dataset.tab !== "tasks");
+    $("tab-cal").classList.toggle("hidden", b.dataset.tab !== "cal");
+  }));
+
+  function fillSelects(){
+    const opts = `<option value="">👫 Oba</option>` +
+      state.members.map(m => `<option value="${esc(m.user_id)}">${esc(m.name)}</option>`).join("");
+    $("tWho").innerHTML = opts; $("eWho").innerHTML = opts;
+  }
+
+  /* ---------- úkoly ---------- */
+  function renderFilters(){
+    const list = [["all","Vše"], ...state.members.map(m => [m.user_id, m.name]), ["both","Společné"]];
+    $("filters").innerHTML = list.map(([v,l]) =>
+      `<button type="button" class="chip ${state.filter === v ? "active" : ""}" data-f="${esc(v)}">${esc(l)}</button>`).join("");
+  }
+  $("filters").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-f]"); if (!b) return;
+    state.filter = b.dataset.f; renderFilters(); renderTasks();
+  });
+
+  $("taskForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = $("tTitle").value.trim(); if (!title) return;
+    const ok = await run(sb.from("tasks").insert({
+      title, due_date: $("tDate").value || null,
+      assignee: $("tWho").value || null, priority: Number($("tPrio").value),
+    }));
+    if (ok){ $("tTitle").value = ""; $("tDate").value = ""; $("tPrio").value = "2"; loadAll(); }
+  });
+
+  function taskHtml(t){
+    const today = ymd(new Date());
+    const late = !t.done && t.due_date && t.due_date < today;
+    return `<div class="item ${t.done ? "done" : ""}">
+      <button type="button" class="check ${t.done ? "on" : ""}" data-toggle="${t.id}" aria-label="Hotovo">${t.done ? "✓" : ""}</button>
+      <div class="body">
+        <div class="title">${t.priority === 1 ? '<span class="prio1">! </span>' : ""}${esc(t.title)}</div>
+        <div class="meta">${whoHtml(t.assignee)}${t.due_date ? `<span class="${late ? "late-txt" : ""}">📅 ${niceDate(t.due_date)}</span>` : ""}</div>
+      </div>
+      <button type="button" class="x" data-del-task="${t.id}" aria-label="Smazat">✕</button>
+    </div>`;
+  }
+
+  function renderTasks(){
+    const today = ymd(new Date());
+    let list = state.tasks.filter(t =>
+      state.filter === "all" ? true : state.filter === "both" ? !t.assignee : t.assignee === state.filter);
+
+    const open = list.filter(t => !t.done).sort((a,b) =>
+      (a.due_date || "9999") .localeCompare(b.due_date || "9999") || a.priority - b.priority);
+    const done = list.filter(t => t.done).sort((a,b) => (b.done_at || "").localeCompare(a.done_at || ""));
+
+    const groups = [
+      ["Po termínu", "late", open.filter(t => t.due_date && t.due_date < today)],
+      ["Dnes", "today", open.filter(t => t.due_date === today)],
+      ["Nadcházející", "", open.filter(t => t.due_date && t.due_date > today)],
+      ["Bez termínu", "", open.filter(t => !t.due_date)],
+    ];
+
+    let html = groups.filter(g => g[2].length).map(([name, cls, items]) =>
+      `<div class="group-title ${cls}"><span>${name}</span><span>${items.length}</span></div>` + items.map(taskHtml).join("")).join("");
+
+    if (!open.length) html = `<div class="empty">Nic nečeká 🎉</div>`;
+    if (done.length){
+      html += `<div class="group-title"><button type="button" class="ghost" id="toggleDone">${state.showDone ? "Skrýt" : "Zobrazit"} hotové (${done.length})</button>
+               ${state.showDone ? `<button type="button" class="ghost" id="clearDone">Smazat hotové</button>` : ""}</div>`;
+      if (state.showDone) html += done.slice(0, 50).map(taskHtml).join("");
+    }
+    $("taskList").innerHTML = html;
+  }
+
+  $("taskList").addEventListener("click", async (e) => {
+    const tg = e.target.closest("[data-toggle]");
+    if (tg){
+      const t = state.tasks.find(x => x.id === tg.dataset.toggle); if (!t) return;
+      t.done = !t.done; renderTasks(); // okamžitá odezva
+      await run(sb.from("tasks").update({ done: t.done, done_at: t.done ? new Date().toISOString() : null }).eq("id", t.id));
+      return loadAll();
+    }
+    const del = e.target.closest("[data-del-task]");
+    if (del && confirm("Smazat úkol?")){
+      await run(sb.from("tasks").delete().eq("id", del.dataset.delTask)); return loadAll();
+    }
+    if (e.target.id === "toggleDone"){ state.showDone = !state.showDone; renderTasks(); }
+    if (e.target.id === "clearDone" && confirm("Smazat všechny hotové úkoly v tomto filtru?")){
+      const ids = state.tasks.filter(t => t.done &&
+        (state.filter === "all" || (state.filter === "both" ? !t.assignee : t.assignee === state.filter))).map(t => t.id);
+      if (ids.length) await run(sb.from("tasks").delete().in("id", ids), "Hotové úkoly smazány");
+      loadAll();
+    }
+  });
+
+  /* ---------- kalendář ---------- */
+  function eventDay(ev){ return ymd(new Date(ev.start_at)); }
+
+  function renderCalendar(){
+    const m = state.month, today = ymd(new Date());
+    $("monthTitle").textContent = `${MESICE[m.getMonth()]} ${m.getFullYear()}`;
+
+    const start = new Date(m); start.setDate(1 - ((m.getDay() + 6) % 7)); // pondělí
+    let html = ["Po","Út","St","Čt","Pá","So","Ne"].map(d => `<div class="wd">${d}</div>`).join("");
+    for (let i = 0; i < 42; i++){
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const key = ymd(d);
+      const evs = state.events.filter(ev => eventDay(ev) === key);
+      const tks = state.tasks.filter(t => !t.done && t.due_date === key);
+      const dots = evs.slice(0,3).map(ev => `<span class="dot" style="background:${member(ev.owner) ? esc(member(ev.owner).color) : BOTH_COLOR}"></span>`).join("")
+                 + (tks.length ? `<span class="dot" style="background:var(--warn)"></span>` : "");
+      html += `<button type="button" class="day ${d.getMonth() !== m.getMonth() ? "other" : ""} ${key === today ? "today" : ""} ${key === state.selected ? "sel" : ""}" data-day="${key}">
+        <span>${d.getDate()}</span><span class="dots">${dots}</span></button>`;
+    }
+    $("calGrid").innerHTML = html;
+    renderDay();
+  }
+
+  function renderDay(){
+    const d = parseYmd(state.selected);
+    $("dayTitle").textContent = `${["Neděle","Pondělí","Úterý","Středa","Čtvrtek","Pátek","Sobota"][d.getDay()]} ${d.getDate()}. ${MESICE_GEN[d.getMonth()]}`;
+    const evs = state.events.filter(ev => eventDay(ev) === state.selected)
+      .sort((a,b) => (b.all_day - a.all_day) || a.start_at.localeCompare(b.start_at));
+    const tks = state.tasks.filter(t => !t.done && t.due_date === state.selected);
+
+    let html = evs.map(ev => {
+      const time = ev.all_day ? "celý den" : new Date(ev.start_at).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+      return `<div class="item"><span class="time">${time}</span>
+        <div class="body"><div class="title">${esc(ev.title)}</div><div class="meta">${whoHtml(ev.owner)}</div></div>
+        <button type="button" class="x" data-del-event="${ev.id}" aria-label="Smazat">✕</button></div>`;
+    }).join("");
+    html += tks.map(t => `<div class="item"><span class="time" style="color:var(--warn)">úkol</span>
+        <div class="body"><div class="title">${esc(t.title)}</div><div class="meta">${whoHtml(t.assignee)}</div></div></div>`).join("");
+    $("dayList").innerHTML = html || `<div class="empty" style="padding:8px 0">Volný den ☀</div>`;
+  }
+
+  $("calGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-day]"); if (!b) return;
+    state.selected = b.dataset.day;
+    const d = parseYmd(state.selected);
+    if (d.getMonth() !== state.month.getMonth()) state.month = firstOfMonth(d);
+    renderCalendar();
+  });
+  $("prevM").addEventListener("click", () => { state.month = new Date(state.month.getFullYear(), state.month.getMonth() - 1, 1); renderCalendar(); });
+  $("nextM").addEventListener("click", () => { state.month = new Date(state.month.getFullYear(), state.month.getMonth() + 1, 1); renderCalendar(); });
+  $("todayBtn").addEventListener("click", () => { state.month = firstOfMonth(new Date()); state.selected = ymd(new Date()); renderCalendar(); });
+
+  $("eventForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = $("eTitle").value.trim(); if (!title) return;
+    const time = $("eTime").value;
+    const start = time ? new Date(`${state.selected}T${time}`) : new Date(`${state.selected}T00:00`);
+    const ok = await run(sb.from("events").insert({
+      title, start_at: start.toISOString(), all_day: !time, owner: $("eWho").value || null,
+    }));
+    if (ok){ $("eTitle").value = ""; $("eTime").value = ""; loadAll(); }
+  });
+
+  $("dayList").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-del-event]");
+    if (b && confirm("Smazat událost?")){ await run(sb.from("events").delete().eq("id", b.dataset.delEvent)); loadAll(); }
+  });
+})();
+</script>
+</body>
+</html>
