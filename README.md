@@ -20,7 +20,8 @@ Sdílený **to-do list, kalendář a nákupní seznam pro dva** (Daniel + Dendul
 | **Filtry a řazení** | Filtry: vše · osoba · společné · priorita. Řazení (čip ↕): termín / priorita / osoba. |
 | **Kalendář** | Měsíc (přejetím jiný měsíc) a **týden**. Události s časem / celodenní / **vícedenní** / **každoroční** (narozeniny, výročí s počtem let a připomínkou N dní předem). |
 | **iCal** | Odběr kalendáře do Google / Apple kalendáře (tajný odkaz, sám se aktualizuje) a stažení `.ics`. |
-| **Nákup** | Kategorie podle uliček (odhad z názvu, dá se změnit), množství, našeptávání, **šablony** („Týdenní nákup“ jedním klepnutím, přidá jen chybějící), režim **„Jsem v obchodě“** (velké položky, displej nezhasne). |
+| **Nákup** | **Víc seznamů** (Nákup, Drogerie, Ikea…) s vlastním pořadím kategorií. Kategorie podle uliček (odhad z názvu, dá se změnit). **Chytré zadání**: „2x máslo“, „sýr 200 g“, víc věcí čárkou nebo vložením řádků, „!“ = 🔴 nutné (nahoře). **Duplicity se slučují** (sečte množství, koupené oživí). Cena, poznámka a **fotka** u položky, odhad ceny nákupu. **Šablony** (přidají jen chybějící), **recepty** s přepočtem porcí. **Často kupujete** a **Asi dochází** (z historie nákupů). **Sdílení** seznamu do zprávy. |
+| **Jdu nakupovat** | Zapne režim obchodu (velké položky, displej nezhasne) a pošle druhému „🏪 Daniel jde nakupovat, chceš něco?“. Na konci zadáš útratu a druhému přijde „✅ Nakoupeno“. Útrata po měsících v ☰ Více. |
 | **Mobil** | Spodní lišta, plovoucí ＋, gesta (doprava = hotovo, doleva = smazat), potažení dolů = obnovit, vibrace, konfety (🔴 hotovo, nákup vyprázdněn), odznaky, zkratky na ikoně. |
 | **Offline** | Appka naběhne bez signálu z mezipaměti, změny se řadí do fronty a odešlou se po připojení. |
 | **Realtime** | Změny od druhého se okamžitě propíšou (Supabase Realtime). |
@@ -68,6 +69,7 @@ Sdílený **to-do list, kalendář a nákupní seznam pro dva** (Daniel + Dendul
 | `icon-*.png`, `apple-touch-icon.png` | Ikony (maskable pro Android, 180 px pro iOS). |
 | `.github/workflows/keepalive.yml` | Denní ping Supabase + udržení workflow zapnutého. |
 | `upgrade-03-mobil.sql` | v3: `events.end_date`, `tasks.repeat` + trigger, `shopping_items`. |
+| `upgrade-05-nakup.sql` | v5: seznamy, nutné/cena/poznámka/fotka u položek, historie nákupů, útrata, recepty, „Jdu nakupovat“, „Asi dochází“, bucket `shop-photos`. |
 | `upgrade-04-vse.sql` | v4: poznámky, podúkoly, `done_by`, střídání, výročí, kategorie, šablony, koš, novinky, 🔴 připomínky, nový přehled, iCal. |
 | `README.md` | Tento soubor. |
 
@@ -88,9 +90,15 @@ Ověřeno proti skutečné databázi (prosinec 2026).
 ### `events`
 `id` · `title` · `start_at` (celodenní = půlnoc místního času) · `all_day` · `end_date` (poslední den vícedenní) · `owner` (**`null` = oba**) · `remind_at`, `reminded` · `yearly` · `remind_days` (u každoročních: kolik dní předem, v 8 h) · `created_by` · `created_at`.
 
-### `shopping_items`, `shopping_templates`
-Položka: `id` · `title` · `qty` · `category` (klíč z `CATS` v `index.html`) · `done` · `created_by` · `created_at`.
-Šablona: `id` · `name` · `items` jsonb `[{title, qty, category}]` · `created_by` · `created_at`.
+### Nákup
+- `shopping_lists`: `id` · `name` · `emoji` · `cat_order` jsonb (pořadí klíčů kategorií) · `position`. Výchozí seznam má pevné id `00000000-0000-4000-8000-000000000001` (nejde smazat). Smazání seznamu smaže i jeho položky.
+- `shopping_items`: `id` · `list_id` (default výchozí seznam) · `title` · `qty` · `category` (klíč z `CATS` v `index.html`) · `urgent` · `price` (za položku celkem) · `note` · `photo` (cesta `item_id/uuid.jpg` v bucketu `shop-photos`) · `done` · `created_by` · `created_at`.
+- `shopping_templates`: `id` · `name` · `items` jsonb `[{title, qty, category}]`.
+- `recipes`: `id` · `name` · `servings` · `items` jsonb `[{title, qty}]` · `note` (postup).
+- `shopping_log`: historie nákupů, plní ji trigger při „koupeno“ (při vrácení do 12 h se záznam smaže). Klienti jen čtou. Mazání po 400 dnech cronem.
+- `shopping_trips`: `list_id` · `total` · `items` · `started_at` · `finished_at` (útrata).
+- `shopping_pings`: ochrana proti spamu „Jdu nakupovat“ (5 min), klienti bez přístupu.
+- Storage bucket `shop-photos`: soukromý, max 2 MB, jen JPEG, přístup jen pro členy. Appka fotky zmenšuje na 1280 px. Soubory maže appka přes Storage API (přímé mazání v SQL Supabase blokuje).
 
 ### `trash`, `notify_queue` (serverové)
 `trash`: smazané úkoly/události jako `jsonb` (trigger `to_trash` před smazáním); znovuvložení se stejným `id` položku z koše odstraní. Mazání po 30 dnech cronem. Členové čtou a mažou, vkládá jen trigger.
@@ -112,8 +120,11 @@ RLS u všech tabulek: jen přihlášení členové (`is_member()`), `anon` nic.
 | `to_trash()`, `from_trash()` | Koš. Trigger `*_z_from_trash` se jmenuje se „z_“, aby běžel po `queue_change` (AFTER triggery běží abecedně). |
 | `ics(token)` | iCal pro odběr. Vrací doménu `"*/*"` (bytea) a Content-Type nastaví přes `response.headers`, aby fungovala pro jakýkoli `Accept`. Volatelná i pro `anon`, bez platného tokenu vrátí 403. |
 | `anniversary_in(start, year)` | Datum výročí v roce (29. 2. → 28. 2.). |
+| `shopping_ping(kind, list, count)` | RPC pro „Jdu nakupovat“ (`going`) a „Nakoupeno“ (`done`) → ntfy druhému (jen s `notify_changes`). Max 1× za 5 min od druhu. |
+| `shopping_frequent(n)`, `shopping_running_low(n)` | „Často kupujete“ (120 dní) a „Asi dochází“ (≥ 3 nákupy za 180 dní, od posledního uběhl průměrný odstup, není v seznamu). Používá i ranní přehled. |
+| `log_purchase()` | Trigger na `shopping_items.done` → `shopping_log`. |
 
-**Cron:** `nase-veci-reminders` (*/5), `nase-veci-digest` (0 * * * *), `nase-veci-extras` (0 * * * *), `nase-veci-changes` (* * * * *), `nase-veci-trash` (30 2 * * *). Server počítá v `Europe/Prague`, cron běží v UTC.
+**Cron:** `nase-veci-reminders` (*/5), `nase-veci-digest` (0 * * * *), `nase-veci-extras` (0 * * * *), `nase-veci-changes` (* * * * *), `nase-veci-trash` (30 2 * * *), `nase-veci-shoplog` (45 2 * * *). Server počítá v `Europe/Prague`, cron běží v UTC.
 
 ---
 
@@ -129,7 +140,9 @@ RLS u všech tabulek: jen přihlášení členové (`is_member()`), `anon` nic.
   data:         saveCache, applyOp, mutate → outbox → flush, loadAll, onRealtime, subscribe
   úkoly:        taskGroups (řazení), taskHtml, toggleTask, deleteWithUndo, openTaskSheet (+ podúkoly)
   kalendář:     eventCovers (vícedenní, každoroční), renderCalendar / renderWeek, openEventSheet
-  nákup:        renderShop (skupiny podle CATS), addShopItems, šablony, režim obchodu (Wake Lock)
+  nákup:        parseShopLine/splitShopInput (množství, „!“), addShopItems (slučování), renderShop (seznamy, nutné, kategorie
+                v pořadí seznamu), fotky (compressImage, Storage), seznamy, startTrip/finishTrip + shopping_ping,
+                loadSuggestions (RPC), šablony, recepty (scaleQty)
   více:         statistika, ntfy, iCal (odkaz + .ics), záloha/obnova, koš
   gesta, SW, konfety
 ```
@@ -165,7 +178,10 @@ Vzor práce s daty: **`mutate({table, type, ids/values})` → změna se hned pro
 - Statistika počítá jen hotové úkoly, které ještě nikdo nesmazal.
 - Odškrtnutí opakovaného úkolu a vrácení zpět nový výskyt nesmaže.
 - Při souběžné úpravě stejného záznamu vyhrává poslední uložená změna.
-- Šablony a nákup se do koše neukládají (jen „Zpět“ v toastu).
+- Šablony, recepty a nákup se do koše neukládají (jen „Zpět“ v toastu). Smazání seznamu nejde vrátit.
+- „Asi dochází“ potřebuje historii: začne se objevovat po zhruba 3 nákupech stejné věci.
+- Fotky jdou přidat jen online. Když se položka smaže během výpadku spojení, fotka zůstane v úložišti (malá, neškodná).
+- „Jdu nakupovat“ přijde jen tomu, kdo má nastavený ntfy a zapnuté „Dát vědět, když druhý…“.
 - iOS: instalace jen přes Safari, bez vibrací; Wake Lock od iOS 16.4.
 
 ### Debug
@@ -188,7 +204,7 @@ select public.send_hourly_extras(12);     -- ruční test 🔴 připomínek
 5. **Priority:** 1 = červená, 2 = oranžová, 3 = zelená. Nové úkoly mají 3.
 6. **`null` v `assignee`/`owner` = oba.** Respektovat ve filtrech, notifikacích, přehledu i iCal.
 7. **Změny DB jen jako nová idempotentní migrace.** Staré migrace neupravovat.
-8. Nová tabulka: RLS + realtime publikace + `KEY_OF` + dotaz v `loadAll` (+ `BACKUP_TABLES`, má-li jít do zálohy).
+8. Nová tabulka: RLS + realtime publikace + `KEY_OF` + dotaz v `loadAll` + `saveCache`/načtení z mezipaměti (+ `BACKUP_TABLES`, má-li jít do zálohy; pořadí: rodič před potomkem).
 9. Před odevzdáním: `node --check` na skriptu, SQL vyzkoušet. Zvýšit `VERSION` v `sw.js`.
 10. Uživatel chce **hotové věci a krátký návod**, ne teorii.
 11. Dotykové prvky ≥ 44 px, písmo v polích ≥ 16 px, každé gesto má klepací alternativu.
@@ -201,7 +217,8 @@ select public.send_hourly_extras(12);     -- ruční test 🔴 připomínek
 - [x] Opakované úkoly, nákupní seznam, úprava a vícedenní události – v3.
 - [x] Řazení, poznámky a podúkoly, 🔴 připomínky, přehled v3, novinky od druhého, rychlé zadání, kategorie, šablony, režim obchodu, týdenní pohled, iCal, výročí, kdo splnil + statistika, střídání, konfety, záloha, keepalive, koš – v4.
 - [ ] Fotka účtenky / přílohy k úkolům (Supabase Storage).
-- [ ] Sdílení nákupního seznamu do zprávy (Web Share API).
+- [x] Nákup v5: seznamy, chytré zadání, slučování, nutné, ceny, útrata, fotky, recepty, často kupujete, dochází, sdílení, „Jdu nakupovat“.
+- [ ] Spíž (co máme doma), skenování čárového kódu, hlasové zadání.
 - [ ] Hlasové zadání úkolu (Web Speech API, kde je dostupné).
 
 ---
@@ -214,4 +231,5 @@ select public.send_hourly_extras(12);     -- ruční test 🔴 připomínek
 | **v2** (`upgrade-01`) | Úprava úkolů, 3 priority, připomínky přes ntfy, ranní přehled. |
 | **v2.1** (`upgrade-02`) | Ranní přehled se všemi nehotovými úkoly. |
 | **v3** (`upgrade-03`) | Mobilní appka: PWA, offline, gesta, panely, nákup, úprava a vícedenní události, opakování. |
+| **v5** (`upgrade-05`) | Nákup: víc seznamů s pořadím kategorií, chytré zadání, slučování duplicit, nutné položky, cena, poznámka, fotka, odhad a útrata, recepty, často kupujete, asi dochází, sdílení, „Jdu nakupovat“ / „Nakoupeno“. |
 | **v4** (`upgrade-04`) | Rychlé zadání, poznámky a podúkoly, řazení, kdo splnil + statistika, střídání, týdenní pohled, výročí, iCal, kategorie a šablony nákupu, režim obchodu, novinky od druhého, 🔴 připomínky, nový ranní přehled, záloha, koš, konfety, keepalive. |
