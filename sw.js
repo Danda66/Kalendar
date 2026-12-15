@@ -3,7 +3,7 @@
    - Statické soubory a supabase-js z CDN: z mezipaměti, na pozadí se obnoví.
    - Supabase API (data, přihlášení, realtime) se NIKDY neukládá – jde vždy přímo na server.
    Při každé změně souborů zvyš VERSION, aby se stará mezipaměť smazala. */
-const VERSION = "v3.0.0";
+const VERSION = "v4.0.0";
 const CACHE = `nase-veci-${VERSION}`;
 const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
 const PRECACHE = [

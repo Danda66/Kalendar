@@ -11,233 +11,198 @@ Sdílený **to-do list, kalendář a nákupní seznam pro dva** (Daniel + Dendul
 | Oblast | Co umí |
 |---|---|
 | **Přihlášení** | E-mail + heslo (Supabase Auth). Účty existují jen pro dva lidi, registrace z appky není. |
-| **Úkoly** | Přidání přes ＋ (spodní panel, rychlé termíny Dnes/Zítra/Víkend), odškrtnutí, úprava klepnutím (název, termín, kdo, priorita, opakování, připomínka), smazání s „Zpět“, hromadné smazání hotových. |
-| **Opakování** | Denně / týdně / měsíčně. Po odškrtnutí vytvoří další výskyt trigger v databázi. |
-| **Priority** | 🔴 1 = **Důležité!** · 🟠 2 = **Co nejdříve** · 🟢 3 = **Klidně počká** (výchozí). |
-| **Přiřazení** | Daniel / Dendulka / 👫 Oba (`assignee = null`). |
-| **Filtry** | Vše · podle osoby · Společné · podle priority. |
-| **Kalendář** | Měsíční mřížka (přejetím jiný měsíc), události s časem nebo celodenní, **vícedenní**, úprava i mazání. |
-| **Nákup** | Sdílený nákupní seznam: rychlé přidávání s množstvím, klepnutí = koupeno, našeptávání z historie, smazání koupených. |
-| **Mobil** | Spodní lišta, plovoucí ＋, gesta (doprava = hotovo, doleva = smazat), potažení dolů = obnovit, vibrace, odznaky na liště, zkratky na ikoně (Nový úkol / Nákup / Dnes). |
+| **Úkoly** | Přidání přes ＋ (spodní panel, rychlé termíny Dnes/Zítra/Víkend), odškrtnutí, úprava klepnutím, smazání s „Zpět“, hromadné smazání hotových. |
+| **Rychlé zadání** | Jedna věta: „zítra v 18 vyzvednout balík !! @Dendulka týdně“ → termín, připomínka, priorita, osoba, opakování. Před uložením ukáže, co rozpoznalo (✕ = nepoužít). Funguje i u událostí. |
+| **Poznámka a podúkoly** | Poznámka (max 2000 znaků) a checklist až 50 podúkolů; v seznamu „📝“ a „☑ 2/5“. |
+| **Opakování** | Denně / týdně / měsíčně, volitelně **střídání** (další výskyt dostane druhý). Další výskyt vytvoří trigger v DB, podúkoly začnou od znova. |
+| **Priority** | 🔴 1 = **Důležité!** · 🟠 2 = **Co nejdříve** · 🟢 3 = **Klidně počká** (výchozí). 🔴 se připomíná ve 12 a 17 h, dokud není hotové. |
+| **Přiřazení** | Daniel / Dendulka / 👫 Oba (`assignee = null`). U hotových je vidět, kdo je splnil. |
+| **Filtry a řazení** | Filtry: vše · osoba · společné · priorita. Řazení (čip ↕): termín / priorita / osoba. |
+| **Kalendář** | Měsíc (přejetím jiný měsíc) a **týden**. Události s časem / celodenní / **vícedenní** / **každoroční** (narozeniny, výročí s počtem let a připomínkou N dní předem). |
+| **iCal** | Odběr kalendáře do Google / Apple kalendáře (tajný odkaz, sám se aktualizuje) a stažení `.ics`. |
+| **Nákup** | Kategorie podle uliček (odhad z názvu, dá se změnit), množství, našeptávání, **šablony** („Týdenní nákup“ jedním klepnutím, přidá jen chybějící), režim **„Jsem v obchodě“** (velké položky, displej nezhasne). |
+| **Mobil** | Spodní lišta, plovoucí ＋, gesta (doprava = hotovo, doleva = smazat), potažení dolů = obnovit, vibrace, konfety (🔴 hotovo, nákup vyprázdněn), odznaky, zkratky na ikoně. |
 | **Offline** | Appka naběhne bez signálu z mezipaměti, změny se řadí do fronty a odešlou se po připojení. |
-| **Realtime** | Změny od druhého se okamžitě propíšou (Supabase Realtime), bez znovunačítání všeho. |
-| **Připomínky** | Úkol: konkrétní datum a čas. Událost: 15 min / 1 h / 1 den předem (u celodenních se počítá od 8:00). |
-| **Ranní přehled** | Jednou denně ve zvolenou hodinu (5–10): dnešní události, úkoly po termínu, na dnes a další nehotové. |
-| **Notifikace** | Přes [ntfy.sh](https://ntfy.sh). Každý má vlastní tajný topic. |
-| **PWA** | Instalace na plochu (Android tlačítkem, iOS návodem), service worker, tmavý vzhled, lišta „Nová verze → Obnovit“. |
+| **Realtime** | Změny od druhého se okamžitě propíšou (Supabase Realtime). |
+| **Notifikace** | Přes [ntfy.sh](https://ntfy.sh), každý má vlastní tajný topic: připomínky, ranní přehled, **novinky od druhého** (souhrn po 90 s klidu), 🔴 připomínky, narozeniny. Vše jde vypnout v ☰ Více. |
+| **Ranní přehled** | Ve zvolenou hodinu (5–10): dnešní události (i vícedenní a výročí), po termínu, na dnes, další nehotové, nákup. |
+| **Statistika** | „Hotovo tento týden“ po osobách. |
+| **Záloha a koš** | Stažení zálohy (JSON) a obnova (jen doplní chybějící). Smazané úkoly a události jsou 30 dní v koši. |
+| **Keepalive** | GitHub Actions denně „ťukne“ Supabase, aby se Free projekt neuspal. |
+| **PWA** | Instalace na plochu (Android tlačítkem, iOS návodem), service worker, lišta „Nová verze → Obnovit“. |
 
 ---
 
 ## 🏗 Architektura
 
 ```
-┌──────────────────────┐      HTTPS       ┌─────────────────────────────┐
-│  GitHub Pages        │ ───────────────▶ │  Supabase (Free)            │
-│  index.html (vše)    │  supabase-js v2  │  • Postgres + RLS           │
-│  manifest + ikony    │ ◀─────────────── │  • Auth (e-mail/heslo)      │
-└──────────────────────┘    Realtime      │  • Realtime (tasks, events) │
-          │                               │  • pg_cron  (každých 5 min) │
-          │ test notifikace               │  • pg_net   (HTTP POST)     │
-          ▼                               └──────────────┬──────────────┘
-   ┌─────────────┐   push   ┌──────────────┐             │ připomínky,
-   │ ntfy app    │ ◀─────── │   ntfy.sh    │ ◀───────────┘ ranní přehled
-   │ (mobil)     │          └──────────────┘
-   └─────────────┘
+┌──────────────────────┐      HTTPS       ┌──────────────────────────────────┐
+│  GitHub Pages        │ ───────────────▶ │  Supabase (Free)                 │
+│  index.html (vše)    │  supabase-js v2  │  • Postgres + RLS + triggery     │
+│  sw.js, manifest     │ ◀─────────────── │  • Auth (e-mail/heslo)           │
+└──────────────────────┘    Realtime      │  • Realtime                      │
+          │                               │  • pg_cron, pg_net               │
+          │ test notifikace               │  • PostgREST rpc/ics (iCal)      │
+          ▼                               └───────────┬──────────────────────┘
+   ┌─────────────┐   push   ┌──────────────┐          │ připomínky, přehled,
+   │ ntfy app    │ ◀─────── │   ntfy.sh    │ ◀────────┘ novinky, 🔴, 🎂
+   └─────────────┘          └──────────────┘
+   GitHub Actions (keepalive.yml) ──denně──▶ Supabase REST
+   Google / Apple kalendář ──GET──▶ /rest/v1/rpc/ics?token=…&apikey=…
 ```
 
-- **Frontend:** jediný soubor `index.html` (HTML + CSS + vanilla JS). Žádný build ani npm. Supabase klient se načítá z jsDelivr CDN v **připnuté verzi s SRI** (`integrity`). Při změně verze uprav URL i hash v `index.html` a URL v `sw.js`.
-- **Service worker (`sw.js`):** stránka nejdřív ze sítě (max 3 s), pak z mezipaměti; ikony, manifest a supabase-js z mezipaměti. Požadavky na Supabase API a ntfy nikdy neukládá.
-- **Backend:** žádný vlastní server. Veškerá logika na serveru běží v Postgresu (RLS, triggery, plpgsql funkce, cron).
-- **Notifikace:** cron v Supabase volá `send_due_reminders()` každých 5 minut a `send_daily_digest()` každou celou hodinu. Funkce posílají POST na `https://ntfy.sh` přes `pg_net`.
-- **Cena:** 0 Kč (GitHub Pages + Supabase Free + ntfy.sh).
+- **Frontend:** jediný soubor `index.html` (HTML + CSS + vanilla JS). Žádný build ani npm. supabase-js z jsDelivr v **připnuté verzi s SRI**. Při změně verze uprav URL i hash v `index.html` a URL v `sw.js`.
+- **Service worker (`sw.js`):** stránka nejdřív ze sítě (max 3 s), pak z mezipaměti; statické soubory a supabase-js z mezipaměti. Supabase API a ntfy nikdy neukládá.
+- **Backend:** žádný vlastní server. Logika běží v Postgresu (RLS, triggery, plpgsql, cron).
+- **Cena:** 0 Kč (GitHub Pages + Actions, Supabase Free, ntfy.sh).
 
 ---
 
 ## 📁 Soubory
 
-| Soubor | Kde žije | Popis |
-|---|---|---|
-| `index.html` | GitHub repo | Celá aplikace. Nahoře jsou konstanty `SUPABASE_URL` a `SUPABASE_KEY`. |
-| `manifest.json` | GitHub repo | PWA manifest (název, barvy, ikony, zkratky). |
-| `sw.js` | GitHub repo | Service worker. **Při každém vydání zvyš `VERSION`.** |
-| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | GitHub repo | Ikony (maskable pro Android, 180 px pro iOS). |
-| `schema.sql` | spuštěno v Supabase | Prvotní tabulky `members`, `tasks`, `events` a RLS. *(Není součástí tohoto balíčku, byl spuštěn při prvním nasazení.)* |
-| `members.sql` | spuštěno v Supabase | Přiřazení dvou účtů z Auth do tabulky `members` (jméno). |
-| `upgrade-01-pripominky.sql` | spuštěno v Supabase | Priority 1–3, připomínky, ntfy, triggery, cron joby. |
-| `upgrade-02-denni-prehled.sql` | spuštěno v Supabase | Ranní přehled se všemi nehotovými úkoly. |
-| `upgrade-03-mobil.sql` | GitHub repo → spustit v Supabase | `events.end_date`, `tasks.repeat` + trigger opakování, tabulka `shopping_items` (RLS, realtime), výchozí `id`. |
-| `NAVOD-v2.md` | — | Postup nasazení v2 pro uživatele. |
-| `README.md` | GitHub repo | Tento soubor. |
+| Soubor | Popis |
+|---|---|
+| `index.html` | Celá aplikace. Nahoře `SUPABASE_URL`, `SUPABASE_KEY`, `APP_VERSION`. |
+| `manifest.json` | PWA manifest (název, barvy, ikony, zkratky). |
+| `sw.js` | Service worker. **Při každém vydání zvyš `VERSION`.** |
+| `icon-*.png`, `apple-touch-icon.png` | Ikony (maskable pro Android, 180 px pro iOS). |
+| `.github/workflows/keepalive.yml` | Denní ping Supabase + udržení workflow zapnutého. |
+| `upgrade-03-mobil.sql` | v3: `events.end_date`, `tasks.repeat` + trigger, `shopping_items`. |
+| `upgrade-04-vse.sql` | v4: poznámky, podúkoly, `done_by`, střídání, výročí, kategorie, šablony, koš, novinky, 🔴 připomínky, nový přehled, iCal. |
+| `README.md` | Tento soubor. |
 
-**Migrace se spouští ručně** v Supabase: SQL Editor → New query → Run. Číslují se `upgrade-NN-popis.sql` a musí být **idempotentní** (`if not exists`, `create or replace`, `drop ... if exists`).
+Starší skripty (`schema.sql`, `members.sql`, `upgrade-01`, `upgrade-02`) byly spuštěné při dřívějších nasazeních a v repu nejsou. **Migrace se spouští ručně** (SQL Editor → New query → Run), číslují se `upgrade-NN-popis.sql` a musí být **idempotentní**.
 
 ---
 
 ## 🗄 Datový model
 
-> Sloupce jsou odvozené z kódu appky a z migrací. Při pochybnostech ověř skutečný stav v Supabase (Table Editor), protože původní `schema.sql` tu není přiložený.
+Ověřeno proti skutečné databázi (prosinec 2026).
 
-### `public.members`: kdo appku používá (2 řádky)
-| Sloupec | Typ | Poznámka |
-|---|---|---|
-| `user_id` | uuid | = `auth.users.id` |
-| `name` | text | zobrazované jméno |
-| `ntfy_topic` | text, null | tajný ntfy topic, `^[A-Za-z0-9_-]{8,64}$` |
-| `digest_hour` | smallint, null | hodina ranního přehledu (0–23, v UI 5–10), `null` = neposílat |
+### `members` (2 řádky)
+`user_id` uuid PK (= `auth.users.id`) · `name` · `color` · `ntfy_topic` (tajný, `^[A-Za-z0-9_-]{8,64}$`) · `digest_hour` (0–23, `null` = neposílat) · `notify_changes` bool · `nag_red` bool · `ical_token` (64 hex, unikátní, tajný). RLS: čtení pro členy, úprava jen vlastního řádku.
 
-### `public.tasks`
-| Sloupec | Typ | Poznámka |
-|---|---|---|
-| `id` | uuid | PK; appka posílá vlastní `crypto.randomUUID()` (kvůli offline frontě) |
-| `title` | text | |
-| `done` | boolean | |
-| `repeat` | text, null | `daily` / `weekly` / `monthly`; trigger `tasks_spawn_next` po odškrtnutí vytvoří další výskyt |
-| `done_at` | timestamptz, null | |
-| `due_date` | date, null | termín (bez času) |
-| `assignee` | uuid, null | `members.user_id`; **`null` = oba** |
-| `priority` | int | 1 🔴 / 2 🟠 / 3 🟢, default 3 |
-| `remind_at` | timestamptz, null | kdy poslat připomínku |
-| `reminded` | boolean | už odesláno; trigger ho vynuluje při změně `remind_at` |
-| `created_at` | timestamptz | |
+### `tasks`
+`id` uuid (posílá appka, kvůli offline frontě) · `title` · `done` · `done_at` · `done_by` (nastaví trigger z `auth.uid()`) · `due_date` · `assignee` (**`null` = oba**) · `priority` 1–3 · `remind_at` · `reminded` · `repeat` (`daily`/`weekly`/`monthly`) · `rotate` · `note` · `checklist` jsonb `[{t, d}]` · `created_by` · `created_at`.
 
-### `public.events`
-| Sloupec | Typ | Poznámka |
-|---|---|---|
-| `id` | uuid | PK, posílá ho appka |
-| `title` | text | |
-| `start_at` | timestamptz | celodenní = půlnoc lokálního času |
-| `end_date` | date, null | poslední den vícedenní události; `null` = jednodenní |
-| `all_day` | boolean | |
-| `owner` | uuid, null | **`null` = oba** |
-| `remind_at`, `reminded` | | jako u úkolů |
+### `events`
+`id` · `title` · `start_at` (celodenní = půlnoc místního času) · `all_day` · `end_date` (poslední den vícedenní) · `owner` (**`null` = oba**) · `remind_at`, `reminded` · `yearly` · `remind_days` (u každoročních: kolik dní předem, v 8 h) · `created_by` · `created_at`.
 
-### `public.shopping_items`
-| Sloupec | Typ | Poznámka |
-|---|---|---|
-| `id` | uuid | PK, default `gen_random_uuid()` |
-| `title` | text | 1–200 znaků |
-| `qty` | text, null | množství, max 30 znaků |
-| `done` | boolean | koupeno |
-| `created_by` | uuid, null | default `auth.uid()` |
-| `created_at` | timestamptz | |
+### `shopping_items`, `shopping_templates`
+Položka: `id` · `title` · `qty` · `category` (klíč z `CATS` v `index.html`) · `done` · `created_by` · `created_at`.
+Šablona: `id` · `name` · `items` jsonb `[{title, qty, category}]` · `created_by` · `created_at`.
 
-RLS: vše povoleno jen přihlášeným, kteří jsou v `members`.
+### `trash`, `notify_queue` (serverové)
+`trash`: smazané úkoly/události jako `jsonb` (trigger `to_trash` před smazáním); znovuvložení se stejným `id` položku z koše odstraní. Mazání po 30 dnech cronem. Členové čtou a mažou, vkládá jen trigger.
+`notify_queue`: fronta novinek pro druhého; klienti k ní nemají přístup.
 
-### Serverové funkce (Postgres)
+RLS u všech tabulek: jen přihlášení členové (`is_member()`), `anon` nic.
+
+### Serverové funkce a triggery
 | Funkce | Co dělá |
 |---|---|
-| `app_url()` | Vrací URL appky na GitHub Pages (otevře se po kliknutí na notifikaci). |
-| `ntfy(topic, title, msg, prio, tags)` | Odešle notifikaci přes `pg_net`. `security definer`, revoke pro `anon`/`authenticated`. |
-| `send_due_reminders()` | Pošle splatné připomínky úkolů a událostí. Starší než 1 den přeskočí. Nastaví `reminded = true`. |
-| `send_daily_digest()` | Ranní přehled pro členy, jejichž `digest_hour` = aktuální hodina (Europe/Prague). Max. 10 položek na sekci. |
-| `reset_reminded()` | Trigger: změna `remind_at` vede na `reminded = false`. |
-| `spawn_next_occurrence()` | Trigger `tasks_spawn_next`: při `done` false → true u opakovaného úkolu vloží další výskyt (nejbližší termín ≥ dnes, připomínka posunutá se zachováním místního času). |
+| `ntfy(topic, title, msg, prio, tags)` | Odešle notifikaci přes `pg_net`. |
+| `send_due_reminders()` | Splatné připomínky úkolů a událostí (cron */5). |
+| `send_daily_digest()` | Ranní přehled (cron každou hodinu, posílá podle `digest_hour`). |
+| `send_hourly_extras(p_hour)` | 🔴 připomínky ve 12 a 17 h, narozeniny/výročí v 8 h (cron každou hodinu). |
+| `send_change_notices()` | Souhrn novinek z `notify_queue`, když druhý 90 s nic nepřidá, nejpozději po 10 min (cron každou minutu). |
+| `queue_change()` | Trigger na `tasks` (nový, splněný), `events` (nová), `shopping_items` (nová). Nehlásí vlastní změny, automatické výskyty ani obnovení. |
+| `spawn_next_occurrence()` | Trigger: po odškrtnutí opakovaného úkolu vloží další výskyt (≥ dnes, střídání, podúkoly od znova). |
+| `set_done_by()`, `reset_reminded()` | Kdo splnil · změna `remind_at` vynuluje `reminded`. |
+| `to_trash()`, `from_trash()` | Koš. Trigger `*_z_from_trash` se jmenuje se „z_“, aby běžel po `queue_change` (AFTER triggery běží abecedně). |
+| `ics(token)` | iCal pro odběr. Vrací doménu `"*/*"` (bytea) a Content-Type nastaví přes `response.headers`, aby fungovala pro jakýkoli `Accept`. Volatelná i pro `anon`, bez platného tokenu vrátí 403. |
+| `anniversary_in(start, year)` | Datum výročí v roce (29. 2. → 28. 2.). |
 
-**Cron joby:** `nase-veci-reminders` (`*/5 * * * *`) a `nase-veci-digest` (`0 * * * *`). Kontrola: `select * from cron.job;`
-
-**Časové pásmo:** server počítá v `Europe/Prague`. Frontend posílá `timestamptz` přes `toISOString()`.
+**Cron:** `nase-veci-reminders` (*/5), `nase-veci-digest` (0 * * * *), `nase-veci-extras` (0 * * * *), `nase-veci-changes` (* * * * *), `nase-veci-trash` (30 2 * * *). Server počítá v `Europe/Prague`, cron běží v UTC.
 
 ---
 
 ## 🧭 Struktura `index.html`
 
 ```
-<head>      meta, PWA, supabase-js z CDN (připnutá verze + SRI), <style> (CSS proměnné --p1/--p2/--p3 = barvy priorit)
-<body>      #login · #app (záložky tasks / cal / shop / more, #fab, spodní lišta .bottom-nav)
-            dialogy jako spodní panely: #taskSheet (nový/úprava úkolu), #eventSheet (nová/úprava události)
+<body>  #login · #app (záložky tasks / cal / shop / more, #fab, .bottom-nav)
+        spodní panely: #taskSheet, #eventSheet, #shopSheet, #tplSheet, #trashSheet
 <script>
-  SUPABASE_URL / SUPABASE_KEY / APP_VERSION
-  state = { user, members, tasks, events, shop, outbox, filter, month, selected, tab, ... }
-  helpery:   $, ymd, parseYmd, esc (XSS!), toLocalInput/fromLocalInput, toast(msg, {action, onAction})
-  data:      saveCache, applyOp, mutate, flush (outbox), loadAll, onRealtime, subscribe
-  auth:      start z mezipaměti → onAuthStateChange → start(user) → loadMembers → loadAll → subscribe → flush
-  úkoly:     renderFilters, matchesFilter, taskHtml, renderTasks, toggleTask, deleteWithUndo, openTaskSheet
-  kalendář:  eventCovers (vícedenní), renderCalendar, renderDay, openEventSheet
-  nákup:     shopHtml, renderShop, toggleShop
-  více:      renderMore, instalace (beforeinstallprompt / iOS návod), ntfy nastavení
-  gesta:     initSwipe (přejetí položky), přejetí kalendáře, potažení dolů = refresh
-  SW:        registrace sw.js, lišta „Nová verze“
+  KEY_OF        tabulka → klíč ve state (z něj se odvodí realtime odběr)
+  CATS          kategorie nákupu: [klíč, popisek, regex pro odhad]
+  parseQuick    rychlé zadání (datum, čas, priorita, @osoba, opakování)
+  data:         saveCache, applyOp, mutate → outbox → flush, loadAll, onRealtime, subscribe
+  úkoly:        taskGroups (řazení), taskHtml, toggleTask, deleteWithUndo, openTaskSheet (+ podúkoly)
+  kalendář:     eventCovers (vícedenní, každoroční), renderCalendar / renderWeek, openEventSheet
+  nákup:        renderShop (skupiny podle CATS), addShopItems, šablony, režim obchodu (Wake Lock)
+  více:         statistika, ntfy, iCal (odkaz + .ics), záloha/obnova, koš
+  gesta, SW, konfety
 ```
 
-Vzor práce s daty: **`mutate({table, type, ids/values})` → změna se hned projeví (`applyOp`) → uloží do fronty v `localStorage` → `flush()` ji odešle.** Insert = `upsert` s `ignoreDuplicates` podle `id` vygenerovaného v appce, update/delete podle `id`, takže opakované odeslání nic nerozbije. Trvalá chyba (RLS, chybějící sloupec) se zahodí, ukáže hlášku a stáhne se stav ze serveru. Realtime zapisuje změny rovnou do `state`; řádky s neodeslanou změnou ignoruje. Po návratu do appky (> 60 s na pozadí) a po obnovení spojení se vše načte znovu.
+Vzor práce s daty: **`mutate({table, type, ids/values})` → změna se hned projeví → fronta v `localStorage` → `flush()`.** Insert = `upsert` s `ignoreDuplicates` podle `id`, update/delete podle `id`, takže opakované odeslání nic nerozbije. Trvalá chyba se zahodí, ukáže hlášku a stáhne se stav ze serveru.
 
 ---
 
-## 🚀 Nasazení od nuly
+## 🚀 Nasazení
 
-1. **Supabase:** založ projekt (region EU). V SQL Editoru spusť postupně `schema.sql`, pak v Authentication → Users vytvoř 2 uživatele, spusť `members.sql`, `upgrade-01-pripominky.sql` (předtím uprav `app_url()`), `upgrade-02-denni-prehled.sql` a `upgrade-03-mobil.sql`.
-2. **Klíče:** Project Settings → API. Zkopíruj **Project URL** a **publishable/anon key** do `index.html`.
-3. **GitHub:** veřejné repo, nahraj `index.html`, `sw.js`, `manifest.json`, ikony a README. Pak Settings → Pages → Deploy from branch `main` / root.
-4. **ntfy:** v appce ☰ Více → Vygenerovat → Uložit. V mobilní appce ntfy se přihlas k odběru stejného topicu (server ntfy.sh). Ověř tlačítkem *Poslat test*.
-
-### Nasazení změny
-- Frontend: commit do `main` (přes PR). Za ~1 min je změna live. Nezapomeň zvýšit `VERSION` v `sw.js`; appka pak při dalším otevření ukáže lištu „Nová verze → Obnovit“.
-- Databáze: nový soubor `upgrade-NN-*.sql` a ruční spuštění v SQL Editoru. **Migraci spusť dřív, než nasadíš frontend, který ji potřebuje** (migrace jsou jen přidávací, stará appka s nimi funguje dál).
+- **Frontend:** PR do `main`. Za ~1 min je změna live. Zvyš `VERSION` v `sw.js` a `APP_VERSION` v `index.html`.
+- **Databáze:** nová migrace a ruční spuštění. **Migraci spusť dřív, než nasadíš frontend, který ji potřebuje** (migrace jen přidávají, stará appka s nimi funguje).
+- **Od nuly:** Supabase projekt (EU) → původní `schema.sql`, 2 uživatelé, `members.sql`, `upgrade-01` až `upgrade-04` → klíče do `index.html` → GitHub Pages z `main` → v appce ☰ Více nastavit ntfy.
 
 ---
 
 ## 🔐 Bezpečnost
 
-- Do `index.html` patří **jen publishable/anon klíč**. **Nikdy** `service_role` / `sb_secret`, protože repo je veřejné.
-- Ochranu dat zajišťuje **RLS**. Každá nová tabulka musí mít `enable row level security` a policy pro `authenticated`, které ověří členství v `members`.
-- `ntfy_topic` funguje jako heslo: kdo ho zná, může notifikace číst i posílat.
-- Veškerý uživatelský text se do HTML vkládá přes `esc()`.
-- Funkce posílající notifikace mají `revoke all ... from public, anon, authenticated`.
+- Do `index.html` patří **jen publishable/anon klíč**, nikdy `service_role` / `sb_secret` (repo je veřejné). Stejný veřejný klíč je v `keepalive.yml` a v iCal odkazu.
+- Ochranu dat zajišťuje **RLS**. Nová tabulka = `enable row level security` + policy přes `is_member()`.
+- `ntfy_topic` a `ical_token` fungují jako hesla. Odkaz na kalendář jde v appce vyměnit („Nový odkaz“).
+- Uživatelský text se do HTML vkládá přes `esc()`, do iCal přes `ics_escape()`.
+- Serverové funkce posílající notifikace mají `revoke all ... from public, anon, authenticated`.
 
 ---
 
 ## ⚠️ Známá omezení
 
-- **Supabase Free se po ~7 dnech nečinnosti může uspat.** Není ověřené, jestli tomu zabrání cron. Při uspání nechodí notifikace a projekt je potřeba v dashboardu probudit.
-- **Žádné automatické zálohy** na Free plánu. Ruční export: Table Editor → Export CSV.
-- Připomínky mají zpoždění **až 5 minut** (interval cronu).
-- Kalendář načítá události jen **120 dní zpět** (vícedenní, které ještě trvají, se načtou taky).
-- Ranní přehled (`send_daily_digest`) zatím neví o `end_date`, vícedenní událost hlásí jen v první den.
-- Odškrtnutí opakovaného úkolu a jeho vrácení zpět nový výskyt nesmaže.
-- Při souběžné úpravě stejného záznamu oběma vyhrává poslední uložená změna.
-- Odhlášení smaže mezipaměť i neodeslané změny (appka se předem zeptá).
-- Na iOS funguje instalace jen přes Safari (Sdílet → Přidat na plochu); vibrace na iOS nejsou.
-- Test notifikace jde z prohlížeče, ostatní notifikace ze Supabase. Když funguje test a nefunguje připomínka, hledej problém v cronu nebo `pg_net`.
+- Keepalive: není ověřené, že REST dotaz s publishable klíčem Supabase počítá jako aktivitu. Kdyby se projekt přesto uspal, probuď ho v dashboardu.
+- Připomínky mají zpoždění až 5 minut, novinky od druhého 1,5–10 minut.
+- Kalendář v appce načítá události 120 dní zpět (vícedenní a každoroční vždy).
+- Google kalendář obnovuje odběr po svém (klidně i jednou za 12–24 h), Apple častěji.
+- Statistika počítá jen hotové úkoly, které ještě nikdo nesmazal.
+- Odškrtnutí opakovaného úkolu a vrácení zpět nový výskyt nesmaže.
+- Při souběžné úpravě stejného záznamu vyhrává poslední uložená změna.
+- Šablony a nákup se do koše neukládají (jen „Zpět“ v toastu).
+- iOS: instalace jen přes Safari, bez vibrací; Wake Lock od iOS 16.4.
 
 ### Debug
 ```sql
-select * from cron.job;                                          -- jsou joby?
-select * from cron.job_run_details order by start_time desc limit 20; -- běží? chyby?
-select * from net._http_response order by created desc limit 20;  -- odpovědi z ntfy.sh
-select public.send_due_reminders();                              -- ruční spuštění
+select * from cron.job;
+select * from cron.job_run_details order by start_time desc limit 20;
+select * from net._http_response order by created desc limit 20;
+select * from notify_queue;               -- čekající novinky
+select public.send_hourly_extras(12);     -- ruční test 🔴 připomínek
 ```
 
 ---
 
 ## 🛠 Pravidla pro vývoj (důležité)
 
-1. **Žádný build, framework ani npm.** Vše zůstává v jednom `index.html` s vanilla JS. Nové knihovny jen z CDN a jen když je to opravdu nutné.
-2. **Zdarma.** Žádná placená služba ani nic, co vyžaduje kartu.
-3. **UI je česky**, kód a identifikátory anglicky, komentáře mohou být česky.
-4. **Mobile-first**, tmavý vzhled, max. šířka 640 px. Barvy přes CSS proměnné v `:root`.
-5. **Priority:** 1 = červená, 2 = oranžová, 3 = zelená. Nové úkoly mají 3. Neměnit význam čísel.
-6. **`null` v `assignee`/`owner` = společné pro oba.** Respektovat to ve filtrech, notifikacích i přehledu.
-7. **Změny DB jen jako nová idempotentní migrace** `upgrade-NN-*.sql`. Staré migrace neupravovat.
-8. Každá nová tabulka: RLS + přidat ji do realtime publikace (`alter publication supabase_realtime add table ...`) + do `KEY_OF` v `index.html` (odběr i načítání se odvodí z něj, doplň dotaz v `loadAll`).
-9. Před odevzdáním zkontroluj JS syntaxi (`node --check` na vytaženém skriptu) a vyzkoušej SQL v Supabase. Při změně souborů zvyš `VERSION` v `sw.js` (a `APP_VERSION` v `index.html`), jinak telefony podrží starou mezipaměť.
-10. Uživatel chce **hotové soubory ke stažení a krátký návod krok za krokem**, ne teorii.
-11. Mobile-first ovládání: dotykové prvky ≥ 44 px, písmo v polích ≥ 16 px (jinak iOS přibližuje), každé gesto musí mít i klepací alternativu.
-12. Zápisy dat jen přes `mutate()` (kvůli offline frontě), ne přímým `sb.from(...)`. Výjimka: nastavení v `members`, které jde jen online.
+1. **Žádný build, framework ani npm.** Vše v jednom `index.html` s vanilla JS.
+2. **Zdarma.** Žádná placená služba.
+3. **UI česky**, kód anglicky, komentáře mohou být česky.
+4. **Mobile-first**, tmavý vzhled, max. šířka 640 px, barvy přes CSS proměnné.
+5. **Priority:** 1 = červená, 2 = oranžová, 3 = zelená. Nové úkoly mají 3.
+6. **`null` v `assignee`/`owner` = oba.** Respektovat ve filtrech, notifikacích, přehledu i iCal.
+7. **Změny DB jen jako nová idempotentní migrace.** Staré migrace neupravovat.
+8. Nová tabulka: RLS + realtime publikace + `KEY_OF` + dotaz v `loadAll` (+ `BACKUP_TABLES`, má-li jít do zálohy).
+9. Před odevzdáním: `node --check` na skriptu, SQL vyzkoušet. Zvýšit `VERSION` v `sw.js`.
+10. Uživatel chce **hotové věci a krátký návod**, ne teorii.
+11. Dotykové prvky ≥ 44 px, písmo v polích ≥ 16 px, každé gesto má klepací alternativu.
+12. Zápisy dat jen přes `mutate()`. Výjimky: nastavení v `members` a koš (jen online).
 
 ---
 
 ## 🗺 Roadmapa / nápady
 
-- [x] 🔁 **Opakované úkoly** (denně / týdně / měsíčně) – v3.
-- [x] 🛒 **Nákupní seznam** – v3.
-- [x] ✏️ **Úprava událostí** a vícedenní události – v3.
-- [ ] 🔢 Řazení úkolů podle priority nebo termínu (teď jen filtr).
-- [ ] 📝 Poznámka/popis u úkolu, podúkoly (checklist).
-- [ ] 🔔 Opakovaná připomínka u 🔴 úkolů, dokud nejsou hotové.
-- [ ] 🔔 Ranní přehled: zahrnout vícedenní události (`end_date`) a nákupní seznam.
-- [ ] 🗓 Export kalendáře do iCal (`.ics`) pro Google/Outlook kalendář.
-- [ ] 💾 Ruční záloha a obnova (export/import JSON z appky).
-- [ ] 🎉 Drobnosti: konfety po odškrtnutí, statistika „hotovo tento týden“.
+- [x] Opakované úkoly, nákupní seznam, úprava a vícedenní události – v3.
+- [x] Řazení, poznámky a podúkoly, 🔴 připomínky, přehled v3, novinky od druhého, rychlé zadání, kategorie, šablony, režim obchodu, týdenní pohled, iCal, výročí, kdo splnil + statistika, střídání, konfety, záloha, keepalive, koš – v4.
+- [ ] Fotka účtenky / přílohy k úkolům (Supabase Storage).
+- [ ] Sdílení nákupního seznamu do zprávy (Web Share API).
+- [ ] Hlasové zadání úkolu (Web Speech API, kde je dostupné).
 
 ---
 
@@ -246,6 +211,7 @@ select public.send_due_reminders();                              -- ruční spu�
 | Verze | Co přinesla |
 |---|---|
 | **v1** | Přihlášení, sdílené úkoly, priority, přiřazení, měsíční kalendář, realtime, PWA. |
-| **v2** (`upgrade-01`) | Úprava úkolů, 3 barevné priority, připomínky úkolů a událostí přes ntfy, ranní přehled, nastavení notifikací. |
-| **v2.1** (`upgrade-02`) | Ranní přehled obsahuje všechny nehotové úkoly (po termínu, dnes, ostatní). |
-| **v3** (`upgrade-03`) | Mobilní appka: manifest, ikony, service worker, offline start a fronta změn, okamžitá odezva, spodní lišta, ＋ a spodní panely, gesta, potažení pro obnovení, nákupní seznam, úprava a vícedenní události, opakované úkoly, zkratky na ikoně. |
+| **v2** (`upgrade-01`) | Úprava úkolů, 3 priority, připomínky přes ntfy, ranní přehled. |
+| **v2.1** (`upgrade-02`) | Ranní přehled se všemi nehotovými úkoly. |
+| **v3** (`upgrade-03`) | Mobilní appka: PWA, offline, gesta, panely, nákup, úprava a vícedenní události, opakování. |
+| **v4** (`upgrade-04`) | Rychlé zadání, poznámky a podúkoly, řazení, kdo splnil + statistika, střídání, týdenní pohled, výročí, iCal, kategorie a šablony nákupu, režim obchodu, novinky od druhého, 🔴 připomínky, nový ranní přehled, záloha, koš, konfety, keepalive. |

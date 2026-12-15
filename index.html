@@ -32,7 +32,7 @@
   html,body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:15px}
   body{padding-top:var(--safe-t);min-height:100dvh}
   body.has-nav{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 88px)}
-  button,input,select{font:inherit;color:inherit}
+  button,input,select,textarea{font:inherit;color:inherit}
   button{touch-action:manipulation}
   .wrap{max-width:640px;margin:0 auto;padding:0 16px}
   .hidden{display:none!important}
@@ -46,10 +46,9 @@
   .pill-s{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:var(--card)}
   .pill-s.off{color:var(--warn);border-color:var(--warn)}
 
-  /* bannery (instalace, nová verze) */
-  .banner{max-width:608px;margin:0 auto 12px;display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--accent);border-radius:14px;padding:10px 12px;font-size:14px}
+  /* bannery */
+  .banner{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--accent);border-radius:14px;padding:10px 12px;font-size:14px;margin:0 0 12px}
   .banner .grow{flex:1}
-  .wrap > .banner{margin:0 0 12px}
 
   /* karty, formuláře */
   .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
@@ -58,19 +57,26 @@
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .grow{flex:1 1 160px}
   input,select{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0 12px;min-height:46px;min-width:0;font-size:16px}
+  textarea{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-height:84px;width:100%;font-size:16px;resize:vertical;line-height:1.4}
   input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;width:100%;line-height:44px}
-  input:focus,select:focus,button:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  input[type=checkbox]{min-height:0;padding:0;width:22px;height:22px;flex:none;accent-color:var(--accent);cursor:pointer}
+  input:focus,select:focus,textarea:focus,button:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .btn{background:var(--accent);color:#0d1117;border:none;border-radius:12px;min-height:46px;padding:0 18px;font-weight:700;cursor:pointer}
   .btn.danger{background:none;border:1px solid var(--danger);color:var(--danger)}
+  .btn.sm{min-height:36px;padding:0 12px;font-size:13px}
   .ghost{background:none;border:1px solid var(--border);border-radius:12px;min-height:40px;padding:0 14px;color:var(--muted);cursor:pointer}
   .ghost:active,.chip:active{background:var(--card2)}
   .ghost.sm{min-height:34px;padding:0 12px;font-size:13px}
+  .ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--text);background:var(--card2)}
   .field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1 1 140px;min-width:0}
   .field input,.field select{color:var(--text);width:100%}
+  .check-row{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
   .hint{font-size:13px;color:var(--muted);line-height:1.5}
-  .hint code{background:var(--bg);padding:1px 6px;border-radius:6px;word-break:break-all}
+  .hint code,.code{background:var(--bg);padding:2px 6px;border-radius:6px;word-break:break-all;font-size:12px}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .stack > .field{flex:0 0 auto}
 
-  /* výběr priority */
+  /* priorita */
   .prio-pick{display:flex;gap:6px;flex-wrap:wrap}
   .prio-pick label{cursor:pointer;position:relative}
   .prio-pick input{position:absolute;opacity:0;pointer-events:none;min-height:0}
@@ -79,12 +85,19 @@
   .prio-pick input:checked + span{border-color:var(--c);color:var(--text);background:color-mix(in srgb,var(--c) 15%,transparent)}
   .prio-pick input:focus-visible + span{outline:2px solid var(--accent)}
 
-  /* čipy (filtry, rychlé termíny) – vodorovně posuvné */
+  /* čipy */
   .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 8px;padding:2px 16px 4px}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none;border:1px solid var(--border);background:var(--card);border-radius:999px;min-height:38px;padding:0 14px;cursor:pointer;color:var(--muted);font-size:14px;white-space:nowrap}
   .chip.active{border-color:var(--accent);color:var(--text);background:var(--card2)}
+  .chip.sort{color:var(--accent);border-style:dashed}
   .quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .seg button{background:none;border:none;min-height:38px;padding:0 14px;color:var(--muted);cursor:pointer;font-size:14px}
+  .seg button[aria-pressed="true"]{background:var(--card2);color:var(--text);font-weight:600}
+  .parsed{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px;color:var(--accent)}
+  .parsed .tag{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:999px;padding:3px 10px}
+  .parsed button{background:none;border:none;color:var(--muted);min-height:32px;padding:0 8px;cursor:pointer}
 
   /* seznamy */
   .group-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted);margin:16px 4px 6px;text-transform:uppercase;letter-spacing:.05em}
@@ -96,30 +109,33 @@
   .swipe.go-right .swipe-bg .r,.swipe.go-left .swipe-bg .l{visibility:hidden}
   .swipe.armed .swipe-bg span{transform:scale(1.15)}
   .swipe-bg span{transition:transform .12s}
-  .item{position:relative;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--pc,var(--border));border-radius:12px;padding:4px 10px 4px 2px;min-height:60px;transition:transform .18s ease}
+  .item{position:relative;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--pc,var(--border));border-radius:12px;padding:4px 4px 4px 2px;min-height:60px;transition:transform .18s ease}
   .swipe.dragging .item{transition:none}
   .item.done{opacity:.6}
   .item.done .title{text-decoration:line-through;color:var(--muted)}
   .check{width:44px;height:44px;flex:none;border:none;background:none;cursor:pointer;display:grid;place-items:center}
   .check i{width:24px;height:24px;border-radius:50%;border:2px solid var(--pc,var(--muted));display:grid;place-items:center;font-style:normal;font-size:14px;color:#0d1117;font-weight:700}
   .check.on i{background:var(--ok);border-color:var(--ok)}
-  .body{flex:1;min-width:0;cursor:pointer;padding:6px 0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+  .body{flex:1;min-width:0;cursor:pointer;padding:6px 6px 6px 0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
   .title{word-break:break-word;line-height:1.3}
   .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:12px;color:var(--muted);align-items:center}
   .pill{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;color:var(--pc);background:color-mix(in srgb,var(--pc) 15%,transparent)}
   .who{display:inline-flex;align-items:center;gap:4px}
   .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
   .late-txt{color:var(--danger)}
+  .x{width:44px;height:44px;flex:none;background:none;border:none;color:var(--muted);cursor:pointer;font-size:17px;border-radius:10px}
+  .x:active{background:var(--card2)}
   .empty{text-align:center;color:var(--muted);padding:28px 0}
   .time{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;font-size:13px;min-width:56px;padding-left:10px;text-align:left}
   .skel{height:60px;border-radius:12px;margin-bottom:6px;background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
   @keyframes shimmer{to{background-position:-200% 0}}
 
   /* kalendář */
-  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-  .cal-head h2{font-size:18px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .cal-head h2{font-size:17px}
   .nav{display:flex;gap:6px}
   .nav .ghost{min-width:44px;min-height:44px}
+  .cal-tools{display:flex;justify-content:center;margin-bottom:10px}
   .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   .wd{text-align:center;font-size:11px;color:var(--muted);font-weight:700;padding:4px 0}
   .day{aspect-ratio:1/1;min-height:42px;border-radius:10px;border:1px solid transparent;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;padding:0}
@@ -130,11 +146,32 @@
   .dots .dot{width:5px;height:5px}
   .day-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
   .day-head .label{margin:0}
+  .wk-day{border-top:1px solid var(--border);padding:6px 0 4px}
+  .wk-day:first-child{border-top:none}
+  .wk-head{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:none;color:var(--muted);font-weight:700;font-size:13px;min-height:40px;cursor:pointer;padding:0 4px;text-align:left}
+  .wk-head.today{color:var(--accent)}
+  .wk-head.sel{color:var(--text)}
+  .wk-head.sel::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--accent);margin-right:8px}
+  .wk-head span:first-of-type{flex:1}
 
   /* nákup */
   .shop-form{display:flex;gap:8px}
-  .shop-form .qty{width:92px;flex:none}
+  .shop-form .qty{width:86px;flex:none}
   .shop-form .btn{flex:none;padding:0 16px}
+  .tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  body.store #view-shop .title{font-size:20px;font-weight:600}
+  body.store #view-shop .item{min-height:76px}
+  body.store #view-shop .check i{width:30px;height:30px}
+  .cl-row{display:flex;align-items:center;gap:8px;min-height:44px}
+  .cl-row input[type=text]{flex:1;min-height:40px}
+  .cl-row.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+  .tpl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .tpl:last-child{border-bottom:none}
+  .tpl .grow{min-width:0}
+  .stat{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .stat .bar{flex:1;height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+  .stat .bar i{display:block;height:100%;border-radius:5px}
+  .stat b{min-width:26px;text-align:right}
 
   /* spodní lišta */
   .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);padding-bottom:var(--safe-b)}
@@ -147,7 +184,7 @@
   .fab{position:fixed;z-index:21;right:max(16px,calc(50% - 304px));bottom:calc(var(--nav-h) + var(--safe-b) + 16px);width:60px;height:60px;border-radius:20px;border:none;background:var(--accent);color:#0d1117;font-size:30px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;display:grid;place-items:center}
   .fab:active{transform:scale(.95)}
 
-  /* spodní panely (sheet) */
+  /* spodní panely */
   dialog.sheet{margin:auto auto 0;width:100%;max-width:640px;max-height:calc(100dvh - var(--safe-t) - 16px - var(--kb));overflow-y:auto;overscroll-behavior:contain;
     background:var(--card);color:var(--text);border:1px solid var(--border);border-bottom:none;border-radius:22px 22px 0 0;
     padding:8px 16px calc(16px + var(--safe-b));transform:translateY(calc(-1 * var(--kb)))}
@@ -164,8 +201,6 @@
   details.more summary::-webkit-details-marker{display:none}
   details.more summary::after{content:"▾";margin-left:6px;transition:transform .15s}
   details.more[open] summary::after{transform:rotate(180deg)}
-  .stack{display:flex;flex-direction:column;gap:10px}
-  .stack > .field{flex:0 0 auto}
 
   /* přihlášení */
   .login{max-width:360px;margin:12vh auto 0;padding:0 16px}
@@ -175,7 +210,7 @@
   .login .btn{width:100%}
   .err{color:var(--danger);font-size:13px;min-height:18px;margin-top:8px}
 
-  /* toast, potažení pro obnovení */
+  /* toast, obnovení, konfety */
   #toasts{position:fixed;left:0;right:0;z-index:30;bottom:calc(var(--nav-h) + var(--safe-b) + 90px);display:flex;justify-content:center;pointer-events:none;padding:0 16px}
   body:not(.has-nav) #toasts{bottom:24px}
   .toast{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--border);padding:8px 8px 8px 16px;min-height:44px;border-radius:12px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:560px}
@@ -184,6 +219,7 @@
   .ptr.spin span{animation:spin .8s linear infinite}
   .ptr span{display:inline-block}
   @keyframes spin{to{transform:rotate(360deg)}}
+  .confetti{position:fixed;inset:0;z-index:40;pointer-events:none;width:100%;height:100%}
 
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -220,24 +256,31 @@
 
     <!-- ÚKOLY -->
     <section id="view-tasks" class="view" aria-label="Úkoly">
-      <div class="chips" id="filters" role="toolbar" aria-label="Filtr úkolů"></div>
+      <div class="chips" id="filters" role="toolbar" aria-label="Filtr a řazení úkolů"></div>
       <div id="taskList"></div>
     </section>
 
     <!-- KALENDÁŘ -->
     <section id="view-cal" class="view hidden" aria-label="Kalendář">
       <div class="card">
+        <div class="cal-tools">
+          <div class="seg" role="group" aria-label="Zobrazení kalendáře">
+            <button type="button" data-cal="month">Měsíc</button>
+            <button type="button" data-cal="week">Týden</button>
+          </div>
+        </div>
         <div class="cal-head">
           <h2 id="monthTitle"></h2>
           <div class="nav">
-            <button class="ghost" id="prevM" type="button" aria-label="Předchozí měsíc">‹</button>
+            <button class="ghost" id="prevM" type="button" aria-label="Předchozí">‹</button>
             <button class="ghost" id="todayBtn" type="button">Dnes</button>
-            <button class="ghost" id="nextM" type="button" aria-label="Další měsíc">›</button>
+            <button class="ghost" id="nextM" type="button" aria-label="Další">›</button>
           </div>
         </div>
         <div class="grid" id="calGrid"></div>
+        <div id="weekView" class="hidden"></div>
       </div>
-      <div class="card">
+      <div class="card" id="dayCard">
         <div class="day-head">
           <div class="label" id="dayTitle"></div>
           <button type="button" class="ghost sm" id="addTaskForDay">＋ úkol na tento den</button>
@@ -256,6 +299,10 @@
         <button class="btn" type="submit" aria-label="Přidat do nákupu">＋</button>
       </form>
       <datalist id="shopHist"></datalist>
+      <div class="tools">
+        <button type="button" class="ghost sm" id="storeBtn" aria-pressed="false">🏪 Jsem v obchodě</button>
+        <button type="button" class="ghost sm" id="tplBtn">📋 Šablony</button>
+      </div>
       <div id="shopList"></div>
     </section>
 
@@ -267,6 +314,11 @@
           <div><div id="meName" style="font-weight:700"></div><div class="hint" id="meEmail"></div></div>
           <button class="ghost" id="logout" type="button">Odhlásit</button>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="label">📊 Hotovo tento týden</div>
+        <div id="stats"></div>
       </div>
 
       <div class="card" id="installCard">
@@ -293,6 +345,8 @@
               <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
             </select>
           </label>
+          <label class="check-row"><input type="checkbox" id="nChanges"> 👫 Dát vědět, když druhý něco přidá nebo splní</label>
+          <label class="check-row"><input type="checkbox" id="nNag"> 🔴 Připomínat důležité úkoly ve 12 a 17 h</label>
           <p class="hint">Téma funguje jako heslo – kdo ho zná, vidí tvoje notifikace. Proto je dlouhé a náhodné.</p>
           <div class="row" style="justify-content:space-between">
             <button type="button" class="ghost" id="nTest">Poslat test</button>
@@ -300,6 +354,30 @@
           </div>
         </div>
       </form>
+
+      <div class="card">
+        <div class="label">📆 Kalendář v telefonu (Google, Apple)</div>
+        <p class="hint">Odběr: telefon si události a úkoly s termínem sám stahuje (zhruba jednou za pár hodin). Odkaz funguje jako heslo.</p>
+        <div class="code" id="icalUrl" style="margin:10px 0;display:block"></div>
+        <div class="row">
+          <button type="button" class="ghost sm" id="icalCopy">Kopírovat odkaz</button>
+          <a class="ghost sm" id="icalApple" style="display:inline-flex;align-items:center;text-decoration:none">Přidat do Apple kalendáře</a>
+          <button type="button" class="ghost sm" id="icalDownload">Stáhnout .ics</button>
+          <button type="button" class="ghost sm" id="icalNew">Nový odkaz</button>
+        </div>
+        <p class="hint" style="margin-top:10px">Google: na počítači <b>calendar.google.com → Další kalendáře ＋ → Z adresy URL</b> a vlož odkaz.</p>
+      </div>
+
+      <div class="card">
+        <div class="label">💾 Záloha a koš</div>
+        <div class="row">
+          <button type="button" class="ghost sm" id="backupBtn">Stáhnout zálohu</button>
+          <button type="button" class="ghost sm" id="restoreBtn">Obnovit ze zálohy</button>
+          <button type="button" class="ghost sm" id="trashBtn">🗑 Koš (30 dní)</button>
+        </div>
+        <input type="file" id="restoreFile" accept="application/json,.json" class="hidden">
+        <p class="hint" style="margin-top:10px">Obnova ze zálohy jen doplní chybějící položky, nic nepřepíše.</p>
+      </div>
 
       <div class="card">
         <div class="label">Synchronizace</div>
@@ -332,7 +410,8 @@
   <form id="taskForm" autocomplete="off">
     <div class="grab" aria-hidden="true"></div>
     <h3 id="tsH" tabindex="-1" autofocus>Nový úkol</h3>
-    <input id="tTitle" class="title-in" placeholder="Co je potřeba udělat?" maxlength="200" required aria-label="Název úkolu" enterkeyhint="done">
+    <input id="tTitle" class="title-in" placeholder="Co je potřeba udělat?" maxlength="200" required aria-label="Název úkolu" enterkeyhint="done" aria-describedby="tParsed">
+    <div class="parsed hidden" id="tParsed" aria-live="polite"></div>
     <div class="label">Termín</div>
     <div class="quick" id="tQuick">
       <button type="button" class="chip" data-q="today">Dnes</button>
@@ -343,6 +422,17 @@
     <input id="tDate" type="date" aria-label="Datum termínu">
     <div class="label">Priorita</div>
     <div class="prio-pick" id="tPrio"></div>
+    <details class="more" id="tNotes">
+      <summary>📝 Poznámka a podúkoly</summary>
+      <div class="stack">
+        <textarea id="tNote" maxlength="2000" placeholder="Poznámka…" aria-label="Poznámka"></textarea>
+        <div id="tChecklist"></div>
+        <div class="row">
+          <input id="tClNew" class="grow" placeholder="Nový podúkol" maxlength="200" aria-label="Nový podúkol" enterkeyhint="enter">
+          <button type="button" class="ghost" id="tClAdd" aria-label="Přidat podúkol">＋</button>
+        </div>
+      </div>
+    </details>
     <details class="more" id="tMore">
       <summary>Víc možností</summary>
       <div class="stack">
@@ -355,6 +445,7 @@
             <option value="monthly">Každý měsíc</option>
           </select>
         </label>
+        <label class="check-row" id="tRotateRow"><input type="checkbox" id="tRotate"> 🔄 Střídat se (další výskyt dostane druhý)</label>
         <label class="field">🔔 Připomenout<input id="tRemind" type="datetime-local"></label>
       </div>
     </details>
@@ -372,21 +463,33 @@
   <form id="eventForm" autocomplete="off">
     <div class="grab" aria-hidden="true"></div>
     <h3 id="esH" tabindex="-1" autofocus>Nová událost</h3>
-    <input id="eTitle" class="title-in" placeholder="Co se děje?" maxlength="200" required aria-label="Název události" enterkeyhint="done">
-    <div class="row" style="margin-top:12px">
+    <input id="eTitle" class="title-in" placeholder="Co se děje?" maxlength="200" required aria-label="Název události" enterkeyhint="done" aria-describedby="eParsed">
+    <div class="parsed hidden" id="eParsed" aria-live="polite"></div>
+    <label class="check-row" style="margin-top:8px"><input type="checkbox" id="eYearly"> 🎂 Každý rok (narozeniny, výročí)</label>
+    <div class="row" style="margin-top:6px">
       <label class="field">Datum<input id="eDate" type="date" required></label>
-      <label class="field">Čas (prázdné = celý den)<input id="eTime" type="time"></label>
+      <label class="field" id="eTimeF">Čas (prázdné = celý den)<input id="eTime" type="time"></label>
     </div>
     <div class="row" style="margin-top:10px">
-      <label class="field">Do (vícedenní)<input id="eEnd" type="date"></label>
+      <label class="field" id="eEndF">Do (vícedenní)<input id="eEnd" type="date"></label>
       <label class="field">Čí<select id="eWho"></select></label>
     </div>
-    <label class="field" style="margin-top:10px">🔔 Připomenout
+    <label class="field" style="margin-top:10px" id="eRemF">🔔 Připomenout
       <select id="eRem">
         <option value="0">Ne</option>
         <option value="15">15 min předem</option>
         <option value="60">1 h předem</option>
         <option value="1440">1 den předem</option>
+      </select>
+    </label>
+    <label class="field hidden" style="margin-top:10px" id="eRemDaysF">🔔 Připomenout (v 8 h)
+      <select id="eRemDays">
+        <option value="">Ne</option>
+        <option value="0">V ten den</option>
+        <option value="1">Den předem</option>
+        <option value="3">3 dny předem</option>
+        <option value="7">Týden předem</option>
+        <option value="14">2 týdny předem</option>
       </select>
     </label>
     <div class="actions">
@@ -398,18 +501,67 @@
   </form>
 </dialog>
 
+<!-- Panel: položka nákupu -->
+<dialog id="shopSheet" class="sheet" aria-labelledby="ssH">
+  <form id="shopEditForm" autocomplete="off">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 id="ssH" tabindex="-1" autofocus>Upravit položku</h3>
+    <div class="stack">
+      <input id="seTitle" class="title-in" maxlength="200" required aria-label="Název">
+      <div class="row">
+        <label class="field">Množství<input id="seQty" maxlength="30"></label>
+        <label class="field">Kategorie<select id="seCat"></select></label>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="seDelete">Smazat</button>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" data-close>Zrušit</button>
+      <button type="submit" class="btn">Uložit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Panel: šablony nákupu -->
+<dialog id="tplSheet" class="sheet" aria-labelledby="tpH">
+  <div class="grab" aria-hidden="true"></div>
+  <h3 id="tpH" tabindex="-1" autofocus>📋 Šablony nákupu</h3>
+  <div id="tplList"></div>
+  <form id="tplForm" class="stack" style="margin-top:14px" autocomplete="off">
+    <div class="label" style="margin:0">Uložit aktuální seznam jako šablonu</div>
+    <div class="row">
+      <input id="tplName" class="grow" placeholder="Název, např. Týdenní nákup" maxlength="60" required aria-label="Název šablony">
+      <button type="submit" class="btn">Uložit</button>
+    </div>
+  </form>
+  <div class="actions"><span class="spacer"></span><button type="button" class="ghost" data-close>Zavřít</button></div>
+</dialog>
+
+<!-- Panel: koš -->
+<dialog id="trashSheet" class="sheet" aria-labelledby="trH">
+  <div class="grab" aria-hidden="true"></div>
+  <h3 id="trH" tabindex="-1" autofocus>🗑 Koš</h3>
+  <p class="hint">Smazané úkoly a události se tu drží 30 dní.</p>
+  <div id="trashList" style="margin-top:10px"></div>
+  <div class="actions">
+    <button type="button" class="btn danger hidden" id="trashEmpty">Vysypat koš</button>
+    <span class="spacer"></span><button type="button" class="ghost" data-close>Zavřít</button>
+  </div>
+</dialog>
+
 <script>
 /* ====== KONFIGURACE - vyplň ze Supabase ====== */
 const SUPABASE_URL = "https://odksjmipazhzyflpgbjw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_M-KLnNBEXnCMttJX6R0NZg_ch3WGHET";
 /* ============================================= */
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "4.0.0";
 
 (() => {
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = (id) => document.getElementById(id);
 
-  const LS = { cache: "nv-cache-v1", outbox: "nv-outbox-v1", tab: "nv-tab", shopHist: "nv-shop-hist", installDismissed: "nv-install-dismissed" };
+  const LS = { cache: "nv-cache-v1", outbox: "nv-outbox-v1", tab: "nv-tab", shopHist: "nv-shop-hist",
+               installDismissed: "nv-install-dismissed", sort: "nv-sort", calMode: "nv-cal-mode" };
   const DNY = ["Ne","Po","Út","St","Čt","Pá","So"];
   const DNY_FULL = ["Neděle","Pondělí","Úterý","Středa","Čtvrtek","Pátek","Sobota"];
   const MESICE = ["Leden","Únor","Březen","Duben","Květen","Červen","Červenec","Srpen","Září","Říjen","Listopad","Prosinec"];
@@ -424,17 +576,41 @@ const APP_VERSION = "3.0.0";
   };
   const prio = (p) => PRIO[p] || PRIO[3];
   // tabulka v DB → klíč ve state
-  const KEY_OF = { tasks: "tasks", events: "events", shopping_items: "shop" };
+  const KEY_OF = { tasks: "tasks", events: "events", shopping_items: "shop", shopping_templates: "templates" };
   const SWIPE_THRESHOLD = 90;
+  const SORTS = { date: "Termín", prio: "Priorita", who: "Osoba" };
+
+  // Kategorie nákupu v pořadí, jak se chodí obchodem. Odhad podle názvu, dá se změnit.
+  const CATS = [
+    ["ovoce", "🍎 Ovoce a zelenina", /jabl|banán|hrušk|pomeranč|mandarink|citron|limet|hrozn|jahod|malin|borůvk|meloun|kiwi|avokád|ananas|broskv|meruňk|švestk|třešn|ovoce|zelenin|rajč|okurk|paprik(?!a mlet)|cibul|česnek|brambor|mrkev|petržel|celer|salát|špenát|zelí|kapust|brokolic|květák|cuket|lilek|dýn|ředkv|pórek|žampion|houb|bylink|bazalk|kopr|pažitk|zázvor/],
+    ["pecivo", "🥖 Pečivo", /chléb|chleb|rohlík|rohlik|housk|bagetk|bageta|pečivo|kaiserk|toast|croissant|vánočk|buchet|buchta|koláč|bábovk|tortil|knedlík/],
+    ["mlecne", "🥛 Mléčné a vejce", /mléko|mleko|jogurt|sýr|syr|tvaroh|máslo|maslo|smetan|šlehačk|kefír|podmáslí|eidam|mozzarel|parmazán|vejce|vajíčk|vajick|lučin|cottage|mascarpone|ricott|niva|hermelín/],
+    ["maso", "🥩 Maso a ryby", /maso|kuře|kuřec|vepř|hověz|krůt|mleté|šunk|salám|párk|klobás|slanin|špek|ryb|losos|tuňák|filé|steak|řízek|játr|kachn/],
+    ["trvanlive", "🥫 Trvanlivé", /těstovin|špaget|rýž|mouk|cukr|sůl|olej|ocet|kečup|hořčic|majonéz|konzerv|fazol|čočk|hrách|kuskus|ovesn|müsli|vločk|cornflak|džem|marmelád|nutell|kakao|káva|kafe|čaj|koření|pepř|paprika mlet|sušenk|čokolád|bonbon|chips|brambůrk|oříšk|ořech|mandle|rozink|pudink|droždí|kypřicí|omáčk|polévk|bujón|\bmed\b/],
+    ["mrazene", "🧊 Mražené", /mražen|zmrzlin|pizz|nanuk|hranolk/],
+    ["napoje", "🥤 Nápoje", /voda|minerálk|džus|juice|limonád|cola|kofol|pivo|víno|vino|sirup|nápoj|tonic|energy/],
+    ["drogerie", "🧴 Drogerie", /šampon|mýdl|sprch|zubní|kartáček|deodor|toaletní|kapesník|vložk|tampón|plenk|krém|holic|žiletk|odličov|vatov|ubrousk/],
+    ["domacnost", "🧽 Domácnost", /prášek na praní|prací|aviváž|\bjar\b|saponát|čistič|houbičk|pytl|sáčk|alobal|fólie|pečicí papír|žárovk|bateri|svíčk|savo|myčk|papírové utěrky/],
+    ["ostatni", "📦 Ostatní", null],
+  ];
+  const CAT_LABEL = Object.fromEntries(CATS.map(([k, l]) => [k, l]));
+  function guessCategory(title){
+    const t = title.toLocaleLowerCase("cs");
+    for (const [k, , re] of CATS) if (re && re.test(t)) return k;
+    return "ostatni";
+  }
+  const catOf = (i) => (i.category && CAT_LABEL[i.category]) ? i.category : guessCategory(i.title || "");
 
   const today0 = new Date();
   const state = {
-    user: null, members: [], tasks: [], events: [], shop: [],
-    filter: "all", showDone: false, showBought: false, tab: "tasks",
+    user: null, members: [], tasks: [], events: [], shop: [], templates: [],
+    filter: "all", sort: localStorage.getItem(LS.sort) || "date", showDone: false, showBought: false, tab: "tasks",
+    calMode: localStorage.getItem(LS.calMode) === "week" ? "week" : "month",
     month: firstOfMonth(today0), selected: ymd(today0),
     started: false, loaded: false, channel: null, subscribedOnce: false,
     outbox: readJSON(LS.outbox, []), flushing: false, hiddenAt: 0,
-    editTaskId: null, editEventId: null, deferredInstall: null, waitingSW: null,
+    editTaskId: null, editEventId: null, editShopId: null, sheetChecklist: [], parseIgnored: { t: false, e: false },
+    deferredInstall: null, waitingSW: null, store: false, trash: [],
   };
 
   /* ---------- pomocné ---------- */
@@ -442,6 +618,7 @@ const APP_VERSION = "3.0.0";
   function firstOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
   function parseYmd(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
   function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function weekStart(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
   function hhmm(d){ return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
   function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function readJSON(key, fallback){ try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } }
@@ -452,6 +629,7 @@ const APP_VERSION = "3.0.0";
     const h = Array.from(b, x => x.toString(16).padStart(2,"0")).join("");
     return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
   }
+  function randomHex(bytes){ return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2,"0")).join(""); }
   function member(id){ return state.members.find(m => m.user_id === id); }
   function me(){ return member(state.user?.id); }
   function toLocalInput(iso){ if (!iso) return ""; const d = new Date(iso); return `${ymd(d)}T${hhmm(d)}`; }
@@ -459,6 +637,7 @@ const APP_VERSION = "3.0.0";
   function sameInstant(a, b){ return (a ? new Date(a).getTime() : null) === (b ? new Date(b).getTime() : null); }
   function fmtRemind(iso){ const d = new Date(iso); return `${niceDate(ymd(d))} ${hhmm(d)}`; }
   function shortDate(s){ const d = parseYmd(s); return `${d.getDate()}. ${d.getMonth()+1}.`; }
+  const norm = (s) => String(s).toLocaleLowerCase("cs").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   function whoHtml(id){
     const m = member(id);
     return `<span class="who"><span class="dot" style="background:${m ? esc(m.color) : BOTH_COLOR}"></span>${m ? esc(m.name) : "Oba"}</span>`;
@@ -474,6 +653,12 @@ const APP_VERSION = "3.0.0";
   function haptic(){ try { navigator.vibrate?.(12); } catch { /* nepodporováno */ } }
   const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function download(name, text, type){
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement("a"); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
 
   function toast(msg, opts = {}){
     const box = $("toasts");
@@ -491,6 +676,32 @@ const APP_VERSION = "3.0.0";
     timer = setTimeout(() => t.remove(), opts.ms || 2600);
   }
 
+  function confetti(){
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = document.createElement("canvas"); c.className = "confetti"; c.setAttribute("aria-hidden", "true");
+    const dpr = devicePixelRatio || 1;
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    document.body.appendChild(c);
+    const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
+    const colors = ["#58a6ff", "#3fb950", "#f0883e", "#f85149", "#a371f7", "#f778ba", "#e3b341"];
+    const P = Array.from({ length: 140 }, () => ({
+      x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .35,
+      vx: (Math.random() - .5) * 12, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4,
+      a: Math.random() * Math.PI, va: (Math.random() - .5) * .4, c: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    const t0 = performance.now();
+    (function frame(t){
+      const k = (t - t0) / 1600;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (const p of P){
+        p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+        ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore();
+      }
+      if (k < 1) requestAnimationFrame(frame); else c.remove();
+    })(t0);
+  }
+
   function prioPicker(containerId, name){
     $(containerId).innerHTML = [3,2,1].map(p =>
       `<label style="--c:${PRIO[p].color}"><input type="radio" name="${name}" value="${p}"><span>${PRIO[p].label}</span></label>`).join("");
@@ -498,17 +709,114 @@ const APP_VERSION = "3.0.0";
   function setPrio(name, p){ const r = document.querySelector(`input[name="${name}"][value="${p}"]`); if (r) r.checked = true; }
   function getPrio(name){ return Number(document.querySelector(`input[name="${name}"]:checked`)?.value || 3); }
   prioPicker("tPrio", "tPrio");
+  $("seCat").innerHTML = CATS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+
+  /* =====================================================================
+     RYCHLÉ ZADÁNÍ: „zítra v 18 kino 🔴 @Dendulka týdně“
+     ===================================================================== */
+  const WEEKDAYS = [ // [vzor, den v týdnu]; krátké tvary jen po „v/ve“
+    [/pondělí|pondeli/, 1], [/úterý|utery/, 2], [/středu|středa|stredu|streda/, 3], [/čtvrtek|ctvrtek/, 4],
+    [/pátek|patek/, 5], [/sobotu|sobota/, 6], [/neděli|neděle|nedeli|nedele/, 0],
+  ];
+  const SHORT_WD = { po: 1, "út": 2, ut: 2, st: 3, "čt": 4, ct: 4, "pá": 5, pa: 5, so: 6, ne: 0 };
+  function nextWeekday(wd, strictlyAfter){
+    const d = new Date(); d.setHours(0,0,0,0);
+    let diff = (wd - d.getDay() + 7) % 7;
+    if (diff === 0 && strictlyAfter) diff = 7;
+    return ymd(addDays(d, diff));
+  }
+  function parseQuick(text){
+    let s = ` ${text} `;
+    const f = {};
+    const take = (re, fn) => { s = s.replace(re, (...m) => (fn(...m) === false ? m[0] : " ")); };
+    // priorita
+    take(/\s(🔴|!1|!!!)(?=\s)/u, () => { f.priority = 1; });
+    if (!f.priority) take(/\s(🟠|!2|!!)(?=\s)/u, () => { f.priority = 2; });
+    if (!f.priority) take(/\s(🟢|!3)(?=\s)/u, () => { f.priority = 3; });
+    // osoba
+    take(/\s@([^\s@]+)(?=\s)/u, (_, w) => {
+      const n = norm(w);
+      if (/^(oba|spolu|spolecne|my)$/.test(n)){ f.assignee = null; f.hasWho = true; return; }
+      const m = state.members.find(x => n.length >= 3 && norm(x.name).startsWith(n));
+      if (!m) return false;
+      f.assignee = m.user_id; f.hasWho = true;
+    });
+    // opakování
+    take(/\s(každ[ýé]\s+den|denně|kazdy\s+den|denne)(?=\s)/iu, () => { f.repeat = "daily"; });
+    if (!f.repeat) take(/\s(každ[ýé]\s+týden|týdně|kazdy\s+tyden|tydne)(?=\s)/iu, () => { f.repeat = "weekly"; });
+    if (!f.repeat) take(/\s(každ[ýé]\s+měsíc|měsíčně|kazdy\s+mesic|mesicne)(?=\s)/iu, () => { f.repeat = "monthly"; });
+    // datum: 15. 12. / 15.12.2026
+    take(/\s(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{4}))?(?=\s)/u, (_, d, m, y) => {
+      const now = new Date(); now.setHours(0,0,0,0);
+      let year = y ? Number(y) : now.getFullYear();
+      let dt = new Date(year, Number(m) - 1, Number(d));
+      if (dt.getMonth() !== Number(m) - 1 || dt.getDate() !== Number(d)) return false;
+      if (!y && dt < now) dt = new Date(year + 1, Number(m) - 1, Number(d));
+      f.date = ymd(dt);
+    });
+    if (!f.date) take(/\s(dnes|dneska)(?=\s)/iu, () => { f.date = ymd(new Date()); });
+    if (!f.date) take(/\s(zítra|zitra)(?=\s)/iu, () => { f.date = ymd(addDays(new Date(), 1)); });
+    if (!f.date) take(/\s(pozítří|pozitri)(?=\s)/iu, () => { f.date = ymd(addDays(new Date(), 2)); });
+    if (!f.date) take(/\sza\s+(\d{1,3})\s+(dn[íiy]|den)(?=\s)/iu, (_, n) => { f.date = ymd(addDays(new Date(), Number(n))); });
+    if (!f.date) take(/\sza\s+(týden|tyden)(?=\s)/iu, () => { f.date = ymd(addDays(new Date(), 7)); });
+    if (!f.date) take(/\s(?:příští|pristi)\s+(týden|tyden)(?=\s)/iu, () => { f.date = nextWeekday(1, true); });
+    if (!f.date) take(/\s(?:o\s+)?(víkendu|víkend|vikendu|vikend)(?=\s)/iu, () => {
+      const wd = new Date().getDay(); f.date = (wd === 6 || wd === 0) ? ymd(new Date()) : nextWeekday(6, false);
+    });
+    if (!f.date){
+      for (const [re, wd] of WEEKDAYS){
+        take(new RegExp(String.raw`\s(?:(příští|pristi)\s+|(?:v|ve)\s+)?(?:${re.source})(?=\s)`, "iu"), (_, next) => { f.date = nextWeekday(wd, !!next); });
+        if (f.date) break;
+      }
+    }
+    if (!f.date) take(/\s(?:v|ve)\s+(po|út|ut|st|čt|ct|pá|pa|so|ne)(?=\s)/iu, (_, w) => { f.date = nextWeekday(SHORT_WD[w.toLocaleLowerCase("cs")], false); });
+    // čas: v 18, v 18:30, ve 20.15, 18:30
+    take(/\s(?:v|ve)\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s?h(?:od)?)?(?=\s)/iu, (_, h, mi) => {
+      if (Number(h) > 23 || Number(mi || 0) > 59) return false;
+      f.time = `${String(h).padStart(2,"0")}:${mi || "00"}`;
+    });
+    if (!f.time) take(/\s(\d{1,2}):(\d{2})(?=\s)/u, (_, h, mi) => {
+      if (Number(h) > 23 || Number(mi) > 59) return false;
+      f.time = `${String(h).padStart(2,"0")}:${mi}`;
+    });
+    const title = s.replace(/\s+/g, " ").trim();
+    f.title = title || text.trim();
+    f.any = ["priority","hasWho","repeat","date","time"].some(k => f[k] !== undefined);
+    return f;
+  }
+  function parsedTags(f, forEvent){
+    const tags = [];
+    if (f.date) tags.push(`📅 ${niceDate(f.date)}`);
+    if (f.time) tags.push(forEvent ? `🕒 ${f.time}` : `🔔 ${f.time}`);
+    if (f.priority) tags.push(prio(f.priority).label);
+    if (f.hasWho) tags.push(f.assignee ? (member(f.assignee)?.name || "") : "👫 Oba");
+    if (f.repeat && !forEvent) tags.push(`🔁 ${REPEAT_LABEL[f.repeat]}`);
+    return tags;
+  }
+  function renderParsed(kind){
+    const isT = kind === "t";
+    const box = $(isT ? "tParsed" : "eParsed");
+    const editing = isT ? state.editTaskId : state.editEventId;
+    const f = parseQuick($(isT ? "tTitle" : "eTitle").value);
+    const tags = parsedTags(f, !isT);
+    if (editing || state.parseIgnored[kind] || !f.any || !tags.length){ box.classList.add("hidden"); box.innerHTML = ""; return; }
+    box.innerHTML = `<span>Rozpoznáno:</span>${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}<button type="button" data-ignore="${kind}" aria-label="Nepoužít rozpoznané">✕</button>`;
+    box.classList.remove("hidden");
+  }
+  ["t", "e"].forEach(k => {
+    $(k === "t" ? "tTitle" : "eTitle").addEventListener("input", () => renderParsed(k));
+    $(k === "t" ? "tParsed" : "eParsed").addEventListener("click", (e) => {
+      if (e.target.closest("[data-ignore]")){ state.parseIgnored[k] = true; renderParsed(k); }
+    });
+  });
 
   /* =====================================================================
      DATA: mezipaměť, fronta změn (outbox), synchronizace
-     Každá změna se hned projeví v UI (applyOp), uloží do fronty v localStorage
-     a odešle se, jakmile je spojení. Operace jsou opakovatelné:
-     insert = upsert podle id (ignoreDuplicates), update/delete podle id.
      ===================================================================== */
   function saveCache(){
     if (!state.user) return;
     writeJSON(LS.cache, { uid: state.user.id, email: state.user.email || "", members: state.members,
-      tasks: state.tasks, events: state.events, shop: state.shop, at: Date.now() });
+      tasks: state.tasks, events: state.events, shop: state.shop, templates: state.templates, at: Date.now() });
   }
   function saveOutbox(){ writeJSON(LS.outbox, state.outbox); }
   function clearLocal(){ localStorage.removeItem(LS.cache); localStorage.removeItem(LS.outbox); state.outbox = []; }
@@ -560,7 +868,6 @@ const APP_VERSION = "3.0.0";
         if (res.error){
           if (isAuthError(res)){ await sb.auth.refreshSession().catch(() => {}); break; }
           if (isRetryable(res)) break;
-          // trvalá chyba (např. RLS nebo chybějící sloupec) – zahodit a vrátit stav ze serveru
           console.error(res.error, op);
           toast("Nepovedlo se uložit: " + res.error.message);
           needReload = true;
@@ -578,12 +885,14 @@ const APP_VERSION = "3.0.0";
     if (loading) return loading;
     loading = (async () => {
       const since = ymd(addDays(new Date(), -120));
-      const [t, e, s] = await Promise.all([
+      const [t, e, s, tp] = await Promise.all([
         sb.from("tasks").select("*").order("created_at"),
-        sb.from("events").select("*").or(`start_at.gte.${since},end_date.gte.${since}`).order("start_at"),
+        sb.from("events").select("*").or(`start_at.gte.${since},end_date.gte.${since},yearly.eq.true`).order("start_at"),
         sb.from("shopping_items").select("*").order("created_at"),
+        sb.from("shopping_templates").select("*").order("name"),
       ]);
-      const failed = [t, e, s].filter(r => r.error);
+      const all = [t, e, s, tp];
+      const failed = all.filter(r => r.error);
       if (failed.length){
         console.error(...failed.map(r => r.error));
         if (!failed.every(isRetryable)) toast("Nepodařilo se načíst data");
@@ -591,9 +900,9 @@ const APP_VERSION = "3.0.0";
       if (!t.error) state.tasks = t.data || [];
       if (!e.error) state.events = e.data || [];
       if (!s.error) state.shop = s.data || [];
-      // neodeslané změny musí zůstat vidět
+      if (!tp.error) state.templates = tp.data || [];
       for (const op of state.outbox) applyOp(op);
-      if (!t.error || !e.error || !s.error) saveCache();
+      if (failed.length < all.length) saveCache();
       state.loaded = true;
       renderData();
     })();
@@ -604,7 +913,6 @@ const APP_VERSION = "3.0.0";
     const key = KEY_OF[p.table];
     const id = p.new?.id ?? p.old?.id;
     if (!key || id == null) return;
-    // vlastní neodeslané změny mají přednost
     if (state.outbox.some(op => op.table === p.table && opTouches(op, id))) return;
     if (p.eventType === "DELETE") state[key] = state[key].filter(r => r.id !== id);
     else {
@@ -621,7 +929,7 @@ const APP_VERSION = "3.0.0";
       ch.on("postgres_changes", { event: "*", schema: "public", table }, onRealtime);
     ch.subscribe((status) => {
       if (status !== "SUBSCRIBED") return;
-      if (state.subscribedOnce) loadAll(); // po výpadku spojení dotáhnout, co jsme propásli
+      if (state.subscribedOnce) loadAll();
       state.subscribedOnce = true;
     });
     state.channel = ch;
@@ -645,37 +953,35 @@ const APP_VERSION = "3.0.0";
   }
   function showLogin(){
     state.started = false; state.user = null; state.loaded = false;
-    state.members = []; state.tasks = []; state.events = []; state.shop = [];
+    state.members = []; state.tasks = []; state.events = []; state.shop = []; state.templates = [];
     if (state.channel){ sb.removeChannel(state.channel); state.channel = null; }
     document.querySelectorAll("dialog[open]").forEach(d => d.close());
     $("app").classList.add("hidden"); $("login").classList.remove("hidden");
     document.body.classList.remove("has-nav");
   }
 
-  // Okamžitý start z mezipaměti (i offline), přihlášení se ověří na pozadí.
   const cache = readJSON(LS.cache, null);
   if (cache?.uid){
     state.user = { id: cache.uid, email: cache.email };
     state.members = cache.members || []; state.tasks = cache.tasks || [];
-    state.events = cache.events || []; state.shop = cache.shop || [];
+    state.events = cache.events || []; state.shop = cache.shop || []; state.templates = cache.templates || [];
     state.loaded = true;
     for (const op of state.outbox) applyOp(op);
     showApp(); fillSelects(); renderAll();
   }
 
   sb.auth.onAuthStateChange((event, session) => {
-    // Supabase doporučuje v callbacku nevolat další dotazy synchronně.
     setTimeout(() => {
       if (session?.user) start(session.user);
       else if (event === "SIGNED_OUT"){ clearLocal(); showLogin(); }
-      else if (navigator.onLine || !state.user) showLogin(); // offline s mezipamětí necháme appku běžet
+      else if (navigator.onLine || !state.user) showLogin();
     }, 0);
   });
 
   async function start(user){
     if (state.started && state.user?.id === user.id) return;
     if (state.user && state.user.id !== user.id){
-      clearLocal(); state.members = []; state.tasks = []; state.events = []; state.shop = []; state.loaded = false;
+      clearLocal(); state.members = []; state.tasks = []; state.events = []; state.shop = []; state.templates = []; state.loaded = false;
     }
     state.started = true; state.user = user;
     showApp(); renderAll();
@@ -689,7 +995,7 @@ const APP_VERSION = "3.0.0";
   async function loadMembers(){
     const res = await sb.from("members").select("*").order("name");
     const { data, error } = res;
-    if (error && isRetryable(res) && state.members.length) return true; // offline: z mezipaměti
+    if (error && isRetryable(res) && state.members.length) return true;
     if (error || !data?.some(m => m.user_id === state.user.id)){
       $("hello").textContent = "Účet není přiřazený";
       $("taskList").innerHTML = `<div class="empty">Tvůj účet ještě není v tabulce <b>members</b>. Spusť members.sql v Supabase.</div>`;
@@ -708,10 +1014,11 @@ const APP_VERSION = "3.0.0";
   /* ---------- návrat do appky, spojení ---------- */
   document.addEventListener("visibilitychange", () => {
     if (document.hidden){ state.hiddenAt = Date.now(); return; }
+    if (state.store) requestWakeLock();
     if (!state.started) return;
     flush();
     if (Date.now() - state.hiddenAt > 60_000) loadAll();
-    renderData(); // přepočítat „dnes“ po půlnoci
+    renderData();
   });
   addEventListener("online", async () => {
     renderStatus();
@@ -731,7 +1038,8 @@ const APP_VERSION = "3.0.0";
     renderFilters(); renderData(); renderMore(); renderBanners();
   }
   function renderData(){
-    renderTasks(); renderCalendar(); renderShop(); renderStatus(); renderBadges();
+    renderTasks(); renderCalendar(); renderShop(); renderStatus(); renderBadges(); renderStats();
+    if ($("tplSheet").open) renderTemplates();
   }
   function renderStatus(){
     const n = state.outbox.length;
@@ -756,6 +1064,7 @@ const APP_VERSION = "3.0.0";
   const FAB_LABEL = { tasks: "Přidat úkol", cal: "Přidat událost" };
   function setTab(tab){
     if (!["tasks","cal","shop","more"].includes(tab)) tab = "tasks";
+    if (tab !== "shop" && state.store) setStoreMode(false);
     state.tab = tab; localStorage.setItem(LS.tab, tab);
     for (const v of ["tasks","cal","shop","more"]) $("view-" + v).classList.toggle("hidden", v !== tab);
     document.querySelectorAll(".nb").forEach(b => {
@@ -779,10 +1088,18 @@ const APP_VERSION = "3.0.0";
   function renderFilters(){
     const list = [["all","Vše"], ...state.members.map(m => [m.user_id, m.name]), ["both","Společné"],
                   ["p1","🔴 Důležité"], ["p2","🟠 Co nejdříve"], ["p3","🟢 Počká"]];
-    $("filters").innerHTML = list.map(([v,l]) =>
-      `<button type="button" class="chip ${state.filter === v ? "active" : ""}" data-f="${esc(v)}" aria-pressed="${state.filter === v}">${esc(l)}</button>`).join("");
+    $("filters").innerHTML =
+      `<button type="button" class="chip sort" id="sortBtn" aria-label="Řazení: ${SORTS[state.sort]}. Klepnutím změníš.">↕ ${SORTS[state.sort]}</button>` +
+      list.map(([v,l]) =>
+        `<button type="button" class="chip ${state.filter === v ? "active" : ""}" data-f="${esc(v)}" aria-pressed="${state.filter === v}">${esc(l)}</button>`).join("");
   }
   $("filters").addEventListener("click", (e) => {
+    if (e.target.closest("#sortBtn")){
+      const keys = Object.keys(SORTS);
+      state.sort = keys[(keys.indexOf(state.sort) + 1) % keys.length];
+      localStorage.setItem(LS.sort, state.sort);
+      renderFilters(); renderTasks(); return;
+    }
     const b = e.target.closest("[data-f]"); if (!b) return;
     state.filter = b.dataset.f; renderFilters(); renderTasks();
   });
@@ -799,7 +1116,11 @@ const APP_VERSION = "3.0.0";
     const late = !t.done && t.due_date && t.due_date < today;
     const p = prio(t.priority);
     const bell = t.remind_at && !t.reminded && !t.done ? `<span>🔔 ${fmtRemind(t.remind_at)}</span>` : "";
-    const rep = t.repeat ? `<span>🔁 ${REPEAT_LABEL[t.repeat] || ""}</span>` : "";
+    const rep = t.repeat ? `<span>🔁 ${REPEAT_LABEL[t.repeat] || ""}${t.rotate ? " · střídání" : ""}</span>` : "";
+    const cl = Array.isArray(t.checklist) && t.checklist.length
+      ? `<span>☑ ${t.checklist.filter(x => x.d).length}/${t.checklist.length}</span>` : "";
+    const note = t.note ? `<span aria-label="má poznámku">📝</span>` : "";
+    const by = t.done && t.done_by ? `<span>✓ ${esc(member(t.done_by)?.name || "")}</span>` : "";
     return `<div class="swipe" data-swipe="done delete" data-table="tasks" data-id="${esc(t.id)}">
       <div class="swipe-bg" aria-hidden="true"><span class="l">${t.done ? "↩ Vrátit" : "✓ Hotovo"}</span><span class="r">🗑 Smazat</span></div>
       <div class="item ${t.done ? "done" : ""}" style="--pc:${p.color}">
@@ -807,28 +1128,37 @@ const APP_VERSION = "3.0.0";
         <div class="body" data-edit-task="${esc(t.id)}" role="button" tabindex="0" aria-label="Upravit úkol ${esc(t.title)}">
           <div class="title">${esc(t.title)}</div>
           <div class="meta"><span class="pill">${p.label}</span>${whoHtml(t.assignee)}
-            ${t.due_date ? `<span class="${late ? "late-txt" : ""}">📅 ${niceDate(t.due_date)}</span>` : ""}${rep}${bell}</div>
+            ${t.due_date ? `<span class="${late ? "late-txt" : ""}">📅 ${niceDate(t.due_date)}</span>` : ""}${rep}${cl}${note}${bell}${by}</div>
         </div>
       </div>
     </div>`;
+  }
+
+  function taskGroups(open, today){
+    const byDate = (a,b) => (a.due_date || "9999").localeCompare(b.due_date || "9999") || a.priority - b.priority;
+    if (state.sort === "prio")
+      return [1,2,3].map(p => [PRIO[p].label, p === 1 ? "late" : "", open.filter(t => (t.priority || 3) === p).sort(byDate)]);
+    if (state.sort === "who")
+      return [...state.members.map(m => [m.name, "", open.filter(t => t.assignee === m.user_id).sort(byDate)]),
+              ["👫 Společné", "", open.filter(t => !t.assignee).sort(byDate)]];
+    const sorted = [...open].sort(byDate);
+    return [
+      ["Po termínu", "late", sorted.filter(t => t.due_date && t.due_date < today)],
+      ["Dnes", "today", sorted.filter(t => t.due_date === today)],
+      ["Nadcházející", "", sorted.filter(t => t.due_date && t.due_date > today)],
+      ["Bez termínu", "", open.filter(t => !t.due_date).sort((a,b) => a.priority - b.priority)],
+    ];
   }
 
   function renderTasks(){
     if (!state.loaded && !state.tasks.length){ $("taskList").innerHTML = skeleton(); return; }
     const today = ymd(new Date());
     const list = state.tasks.filter(matchesFilter);
-    const open = list.filter(t => !t.done).sort((a,b) =>
-      (a.due_date || "9999").localeCompare(b.due_date || "9999") || a.priority - b.priority);
+    const open = list.filter(t => !t.done);
     const done = list.filter(t => t.done).sort((a,b) => (b.done_at || "").localeCompare(a.done_at || ""));
-    const groups = [
-      ["Po termínu", "late", open.filter(t => t.due_date && t.due_date < today)],
-      ["Dnes", "today", open.filter(t => t.due_date === today)],
-      ["Nadcházející", "", open.filter(t => t.due_date && t.due_date > today)],
-      ["Bez termínu", "", open.filter(t => !t.due_date).sort((a,b) => a.priority - b.priority)],
-    ];
-    let html = groups.filter(g => g[2].length).map(([name, cls, items]) =>
-      `<div class="group-title ${cls}"><span>${name}</span><span>${items.length}</span></div>` + items.map(taskHtml).join("")).join("");
-    if (!open.length) html = `<div class="empty">Nic nečeká 🎉<br><span class="hint">Nový úkol přidáš tlačítkem ＋</span></div>`;
+    let html = taskGroups(open, today).filter(g => g[2].length).map(([name, cls, items]) =>
+      `<div class="group-title ${cls}"><span>${esc(name)}</span><span>${items.length}</span></div>` + items.map(taskHtml).join("")).join("");
+    if (!open.length) html = `<div class="empty">Nic nečeká 🎉<br><span class="hint">Nový úkol přidáš tlačítkem ＋, třeba „zítra v 18 vyzvednout balík !!“</span></div>`;
     if (done.length){
       html += `<div class="group-title"><button type="button" class="ghost sm" id="toggleDone">${state.showDone ? "Skrýt" : "Zobrazit"} hotové (${done.length})</button>
                ${state.showDone ? `<button type="button" class="ghost sm" id="clearDone">Smazat hotové</button>` : ""}</div>`;
@@ -841,7 +1171,9 @@ const APP_VERSION = "3.0.0";
     const t = state.tasks.find(x => x.id === id); if (!t) return;
     const done = !t.done;
     haptic();
-    mutate({ table: "tasks", type: "update", ids: [id], values: { done, done_at: done ? new Date().toISOString() : null } });
+    mutate({ table: "tasks", type: "update", ids: [id],
+             values: { done, done_at: done ? new Date().toISOString() : null, done_by: done ? state.user.id : null } });
+    if (done && (t.priority || 3) === 1) confetti();
     if (done && t.repeat) toast("🔁 Další výskyt se přidá automaticky");
   }
   function deleteWithUndo(table, ids, msg){
@@ -872,7 +1204,7 @@ const APP_VERSION = "3.0.0";
     else if (el.dataset.editEvent){ e.preventDefault(); openEventSheet(el.dataset.editEvent); }
     else if (el.dataset.shopToggle){ e.preventDefault(); toggleShop(el.dataset.shopToggle); }
   }
-  for (const id of ["taskList", "dayList", "shopList"]){
+  for (const id of ["taskList", "dayList", "weekView", "shopList"]){
     $(id).addEventListener("click", onListClick);
     $(id).addEventListener("keydown", onListKey);
   }
@@ -897,34 +1229,91 @@ const APP_VERSION = "3.0.0";
     $("tDate").value = quickDate(b.dataset.q); syncQuick();
   });
   $("tDate").addEventListener("input", syncQuick);
+  function syncRotate(){
+    const can = !!$("tRepeat").value && !!$("tWho").value;
+    $("tRotate").disabled = !can;
+    $("tRotateRow").style.opacity = can ? "" : ".45";
+    if (!can) $("tRotate").checked = false;
+  }
+  $("tRepeat").addEventListener("change", syncRotate);
+  $("tWho").addEventListener("change", syncRotate);
+
+  // podúkoly v panelu
+  function renderChecklist(){
+    $("tChecklist").innerHTML = state.sheetChecklist.map((x, i) => `
+      <div class="cl-row ${x.d ? "done" : ""}">
+        <input type="checkbox" data-cl-toggle="${i}" ${x.d ? "checked" : ""} aria-label="Hotovo: ${esc(x.t)}">
+        <input type="text" data-cl-text="${i}" value="${esc(x.t)}" maxlength="200" aria-label="Podúkol ${i + 1}">
+        <button type="button" class="x" data-cl-del="${i}" aria-label="Odebrat podúkol">✕</button>
+      </div>`).join("");
+  }
+  function addChecklistItem(){
+    const t = $("tClNew").value.trim(); if (!t) return;
+    if (state.sheetChecklist.length >= 50) return toast("Maximálně 50 podúkolů");
+    state.sheetChecklist.push({ t, d: false }); $("tClNew").value = ""; renderChecklist(); $("tClNew").focus();
+  }
+  $("tClAdd").addEventListener("click", addChecklistItem);
+  $("tClNew").addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); addChecklistItem(); } });
+  $("tChecklist").addEventListener("change", (e) => {
+    const i = e.target.dataset.clToggle; if (i !== undefined){ state.sheetChecklist[i].d = e.target.checked; renderChecklist(); }
+  });
+  $("tChecklist").addEventListener("input", (e) => {
+    const i = e.target.dataset.clText; if (i !== undefined) state.sheetChecklist[i].t = e.target.value;
+  });
+  $("tChecklist").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cl-del]"); if (!b) return;
+    state.sheetChecklist.splice(Number(b.dataset.clDel), 1); renderChecklist();
+  });
 
   function openTaskSheet(id, presetDate){
     const t = id ? state.tasks.find(x => x.id === id) : null;
     if (id && !t) return;
-    state.editTaskId = t ? t.id : null;
+    state.editTaskId = t ? t.id : null; state.parseIgnored.t = false;
     $("tsH").textContent = t ? "Upravit úkol" : "Nový úkol";
     $("tTitle").value = t?.title || "";
     $("tDate").value = t ? (t.due_date || "") : (presetDate || "");
     $("tWho").value = t?.assignee || "";
     $("tRepeat").value = t?.repeat || "";
+    $("tRotate").checked = !!t?.rotate;
     $("tRemind").value = toLocalInput(t?.remind_at);
+    $("tNote").value = t?.note || "";
+    state.sheetChecklist = Array.isArray(t?.checklist) ? t.checklist.map(x => ({ t: String(x.t ?? ""), d: !!x.d })) : [];
+    renderChecklist(); $("tClNew").value = "";
     setPrio("tPrio", t?.priority || 3);
     $("tMore").open = !!(t && (t.assignee || t.repeat || t.remind_at));
+    $("tNotes").open = !!(t && (t.note || state.sheetChecklist.length));
     $("tDelete").classList.toggle("hidden", !t);
-    syncQuick();
+    syncQuick(); syncRotate(); renderParsed("t");
     openSheet("taskSheet", t ? "tsH" : "tTitle");
   }
   $("taskForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const title = $("tTitle").value.trim(); if (!title) return;
+    let title = $("tTitle").value.trim(); if (!title) return;
+    if ($("tClNew").value.trim()) addChecklistItem();
     const values = {
       title, due_date: $("tDate").value || null, assignee: $("tWho").value || null,
       priority: getPrio("tPrio"), repeat: $("tRepeat").value || null,
+      rotate: $("tRotate").checked && !!$("tRepeat").value && !!$("tWho").value,
+      note: $("tNote").value.trim() || null,
+      checklist: state.sheetChecklist.filter(x => x.t.trim()).map(x => ({ t: x.t.trim(), d: !!x.d })),
     };
-    const remind = fromLocalInput($("tRemind").value);
+    if (!values.checklist.length) values.checklist = null;
+    let remind = fromLocalInput($("tRemind").value);
     const t = state.editTaskId && state.tasks.find(x => x.id === state.editTaskId);
+    if (!t && !state.parseIgnored.t){
+      const f = parseQuick(title);
+      if (f.any){
+        values.title = f.title;
+        if (f.date) values.due_date = f.date;
+        if (f.priority) values.priority = f.priority;
+        if (f.hasWho) values.assignee = f.assignee;
+        if (f.repeat) values.repeat = f.repeat;
+        if (f.time) remind = new Date(`${values.due_date || ymd(new Date())}T${f.time}`).toISOString();
+        if (f.time && !values.due_date) values.due_date = ymd(new Date());
+      }
+    }
     if (t){
-      if (!sameInstant(t.remind_at, remind)) values.remind_at = remind; // jinak by se zbytečně nulovalo „reminded“
+      if (!sameInstant(t.remind_at, remind)) values.remind_at = remind;
       mutate({ table: "tasks", type: "update", ids: [t.id], values });
     } else {
       mutate({ table: "tasks", type: "insert", values: { id: uuid(), ...values, remind_at: remind, done: false, done_at: null, created_at: new Date().toISOString() } });
@@ -939,13 +1328,32 @@ const APP_VERSION = "3.0.0";
   /* =====================================================================
      KALENDÁŘ
      ===================================================================== */
+  const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
   function eventStartDay(ev){ return ymd(new Date(ev.start_at)); }
+  function anniversaryKey(ev, year){
+    const d = new Date(ev.start_at); let m = d.getMonth(), day = d.getDate();
+    if (m === 1 && day === 29 && !isLeap(year)) day = 28;
+    return ymd(new Date(year, m, day));
+  }
   function eventCovers(ev, key){
+    if (ev.yearly) return key === anniversaryKey(ev, Number(key.slice(0, 4))) && key >= eventStartDay(ev).slice(0, 4) + "-01-01";
     const s = eventStartDay(ev), end = ev.end_date && ev.end_date > s ? ev.end_date : s;
     return s <= key && key <= end;
   }
+  function itemsForDay(key){
+    const evs = state.events.filter(ev => eventCovers(ev, key))
+      .sort((a,b) => (b.yearly - a.yearly) || (b.all_day - a.all_day) || a.start_at.localeCompare(b.start_at));
+    const tks = state.tasks.filter(t => !t.done && t.due_date === key).sort((a,b) => a.priority - b.priority);
+    return { evs, tks };
+  }
 
   function renderCalendar(){
+    document.querySelectorAll("[data-cal]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cal === state.calMode));
+    const week = state.calMode === "week";
+    $("calGrid").classList.toggle("hidden", week);
+    $("weekView").classList.toggle("hidden", !week);
+    $("dayCard").classList.toggle("hidden", week);
+    if (week) return renderWeek();
     const m = state.month, today = ymd(new Date());
     $("monthTitle").textContent = `${MESICE[m.getMonth()]} ${m.getFullYear()}`;
     const start = new Date(m); start.setDate(1 - ((m.getDay() + 6) % 7));
@@ -953,10 +1361,9 @@ const APP_VERSION = "3.0.0";
     for (let i = 0; i < 42; i++){
       const d = addDays(start, i);
       const key = ymd(d);
-      const evs = state.events.filter(ev => eventCovers(ev, key));
-      const tks = state.tasks.filter(t => !t.done && t.due_date === key);
+      const { evs, tks } = itemsForDay(key);
       const topPrio = tks.length ? Math.min(...tks.map(t => t.priority || 3)) : null;
-      const dots = evs.slice(0,3).map(ev => `<span class="dot" style="background:${member(ev.owner) ? esc(member(ev.owner).color) : BOTH_COLOR}"></span>`).join("")
+      const dots = evs.slice(0,3).map(ev => `<span class="dot" style="background:${ev.yearly ? "#e3b341" : member(ev.owner) ? esc(member(ev.owner).color) : BOTH_COLOR}"></span>`).join("")
                  + (topPrio ? `<span class="dot" style="background:${prio(topPrio).color}"></span>` : "");
       const count = evs.length + tks.length;
       html += `<button type="button" class="day ${d.getMonth() !== m.getMonth() ? "other" : ""} ${key === today ? "today" : ""} ${key === state.selected ? "sel" : ""}" data-day="${key}"
@@ -969,17 +1376,20 @@ const APP_VERSION = "3.0.0";
 
   function eventHtml(ev, key){
     const startKey = eventStartDay(ev);
-    const multi = ev.end_date && ev.end_date > startKey;
-    let time = ev.all_day ? "celý den" : hhmm(new Date(ev.start_at));
+    const multi = !ev.yearly && ev.end_date && ev.end_date > startKey;
+    let time = ev.yearly ? "🎂" : ev.all_day ? "celý den" : hhmm(new Date(ev.start_at));
     if (multi && key !== startKey) time = "pokrač.";
     const range = multi ? `<span>📆 ${shortDate(startKey)} – ${shortDate(ev.end_date)}</span>` : "";
-    const bell = ev.remind_at && !ev.reminded ? `<span>🔔 ${fmtRemind(ev.remind_at)}</span>` : "";
-    const color = member(ev.owner) ? esc(member(ev.owner).color) : BOTH_COLOR;
+    const years = ev.yearly ? Number(key.slice(0, 4)) - new Date(ev.start_at).getFullYear() : 0;
+    const ann = ev.yearly && years > 0 ? `<span>${years}. výročí</span>` : "";
+    const bell = !ev.yearly && ev.remind_at && !ev.reminded ? `<span>🔔 ${fmtRemind(ev.remind_at)}</span>`
+               : ev.yearly && ev.remind_days != null ? `<span>🔔 ${ev.remind_days === 0 ? "v ten den" : ev.remind_days + " d předem"}</span>` : "";
+    const color = ev.yearly ? "#e3b341" : member(ev.owner) ? esc(member(ev.owner).color) : BOTH_COLOR;
     return `<div class="swipe" data-swipe="delete" data-table="events" data-id="${esc(ev.id)}">
       <div class="swipe-bg" aria-hidden="true"><span class="l"></span><span class="r">🗑 Smazat</span></div>
       <div class="item" style="--pc:${color}"><span class="time">${time}</span>
         <div class="body" data-edit-event="${esc(ev.id)}" role="button" tabindex="0" aria-label="Upravit událost ${esc(ev.title)}">
-          <div class="title">${esc(ev.title)}</div><div class="meta">${whoHtml(ev.owner)}${range}${bell}</div>
+          <div class="title">${esc(ev.title)}</div><div class="meta">${whoHtml(ev.owner)}${range}${ann}${bell}</div>
         </div>
       </div>
     </div>`;
@@ -988,11 +1398,27 @@ const APP_VERSION = "3.0.0";
   function renderDay(){
     const key = state.selected, d = parseYmd(key);
     $("dayTitle").textContent = `${DNY_FULL[d.getDay()]} ${d.getDate()}. ${MESICE_GEN[d.getMonth()]}`;
-    const evs = state.events.filter(ev => eventCovers(ev, key))
-      .sort((a,b) => (b.all_day - a.all_day) || a.start_at.localeCompare(b.start_at));
-    const tks = state.tasks.filter(t => !t.done && t.due_date === key).sort((a,b) => a.priority - b.priority);
+    const { evs, tks } = itemsForDay(key);
     const html = evs.map(ev => eventHtml(ev, key)).join("") + tks.map(taskHtml).join("");
     $("dayList").innerHTML = html || `<div class="empty" style="padding:8px 0">Volný den ☀</div>`;
+  }
+
+  function renderWeek(){
+    const start = weekStart(parseYmd(state.selected)), end = addDays(start, 6), today = ymd(new Date());
+    $("monthTitle").textContent = start.getMonth() === end.getMonth()
+      ? `${start.getDate()}.–${end.getDate()}. ${MESICE_GEN[end.getMonth()]}`
+      : `${start.getDate()}. ${MESICE_GEN[start.getMonth()]} – ${end.getDate()}. ${MESICE_GEN[end.getMonth()]}`;
+    let html = "";
+    for (let i = 0; i < 7; i++){
+      const d = addDays(start, i), key = ymd(d);
+      const { evs, tks } = itemsForDay(key);
+      const items = evs.map(ev => eventHtml(ev, key)).join("") + tks.map(taskHtml).join("");
+      html += `<section class="wk-day">
+        <button type="button" class="wk-head ${key === today ? "today" : ""} ${key === state.selected ? "sel" : ""}" data-day="${key}" aria-pressed="${key === state.selected}">
+          <span>${DNY_FULL[d.getDay()]} ${d.getDate()}. ${d.getMonth() + 1}.${key === today ? " · dnes" : ""}</span><span>${evs.length + tks.length || ""}</span></button>
+        ${items}</section>`;
+    }
+    $("weekView").innerHTML = html;
   }
 
   function selectDay(key){
@@ -1001,14 +1427,20 @@ const APP_VERSION = "3.0.0";
     if (d.getMonth() !== state.month.getMonth() || d.getFullYear() !== state.month.getFullYear()) state.month = firstOfMonth(d);
     renderCalendar();
   }
-  function shiftMonth(n){ state.month = new Date(state.month.getFullYear(), state.month.getMonth() + n, 1); renderCalendar(); }
+  function shiftCal(n){
+    if (state.calMode === "week") return selectDay(ymd(addDays(parseYmd(state.selected), 7 * n)));
+    state.month = new Date(state.month.getFullYear(), state.month.getMonth() + n, 1); renderCalendar();
+  }
   $("calGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (b) selectDay(b.dataset.day); });
-  $("prevM").addEventListener("click", () => shiftMonth(-1));
-  $("nextM").addEventListener("click", () => shiftMonth(1));
+  $("weekView").addEventListener("click", (e) => { const b = e.target.closest(".wk-head[data-day]"); if (b) selectDay(b.dataset.day); });
+  $("prevM").addEventListener("click", () => shiftCal(-1));
+  $("nextM").addEventListener("click", () => shiftCal(1));
   $("todayBtn").addEventListener("click", () => { state.month = firstOfMonth(new Date()); selectDay(ymd(new Date())); });
   $("addTaskForDay").addEventListener("click", () => openTaskSheet(null, state.selected));
+  document.querySelectorAll("[data-cal]").forEach(b => b.addEventListener("click", () => {
+    state.calMode = b.dataset.cal; localStorage.setItem(LS.calMode, state.calMode); renderCalendar();
+  }));
 
-  // přejetí prstem po kalendáři = jiný měsíc
   (() => {
     let s = null;
     const grid = $("calGrid");
@@ -1016,18 +1448,24 @@ const APP_VERSION = "3.0.0";
     grid.addEventListener("pointerup", (e) => {
       if (!s || e.pointerId !== s.id) return;
       const dx = e.clientX - s.x, dy = e.clientY - s.y; s = null;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){ swallowNextClick(grid); haptic(); shiftMonth(dx < 0 ? 1 : -1); }
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){ swallowNextClick(grid); haptic(); shiftCal(dx < 0 ? 1 : -1); }
     });
     grid.addEventListener("pointercancel", () => { s = null; });
   })();
 
   /* ---------- panel události ---------- */
   const REM_OPTIONS = [15, 60, 1440];
-  function reminderBase(dateKey, time){ return time ? new Date(`${dateKey}T${time}`) : new Date(`${dateKey}T08:00`); } // celodenní: od 8:00
+  function reminderBase(dateKey, time){ return time ? new Date(`${dateKey}T${time}`) : new Date(`${dateKey}T08:00`); }
+  function syncYearly(){
+    const y = $("eYearly").checked;
+    $("eTimeF").classList.toggle("hidden", y); $("eEndF").classList.toggle("hidden", y);
+    $("eRemF").classList.toggle("hidden", y); $("eRemDaysF").classList.toggle("hidden", !y);
+  }
+  $("eYearly").addEventListener("change", syncYearly);
   function openEventSheet(id){
     const ev = id ? state.events.find(x => x.id === id) : null;
     if (id && !ev) return;
-    state.editEventId = ev ? ev.id : null;
+    state.editEventId = ev ? ev.id : null; state.parseIgnored.e = false;
     $("esH").textContent = ev ? "Upravit událost" : "Nová událost";
     $("eRem").querySelector('option[value="keep"]')?.remove();
     if (ev){
@@ -1035,6 +1473,8 @@ const APP_VERSION = "3.0.0";
       $("eTitle").value = ev.title; $("eDate").value = dateKey; $("eTime").value = time;
       $("eEnd").value = ev.end_date && ev.end_date > dateKey ? ev.end_date : "";
       $("eWho").value = ev.owner || "";
+      $("eYearly").checked = !!ev.yearly;
+      $("eRemDays").value = ev.remind_days == null ? "" : String(ev.remind_days);
       let rem = "0";
       if (ev.remind_at){
         const diff = Math.round((reminderBase(dateKey, time) - new Date(ev.remind_at)) / 60000);
@@ -1048,31 +1488,44 @@ const APP_VERSION = "3.0.0";
     } else {
       $("eTitle").value = ""; $("eDate").value = state.selected; $("eTime").value = "";
       $("eEnd").value = ""; $("eWho").value = ""; $("eRem").value = "0";
+      $("eYearly").checked = false; $("eRemDays").value = "7";
     }
     $("eDelete").classList.toggle("hidden", !ev);
+    syncYearly(); renderParsed("e");
     openSheet("eventSheet", ev ? "esH" : "eTitle");
   }
   $("eventForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const title = $("eTitle").value.trim(); if (!title) return;
-    const dateKey = $("eDate").value || state.selected;
-    const time = $("eTime").value;
-    let end = $("eEnd").value || null;
-    if (end && end < dateKey) return toast("Konec nemůže být dřív než začátek");
-    if (end === dateKey) end = null;
-    const start = new Date(`${dateKey}T${time || "00:00"}`);
+    let title = $("eTitle").value.trim(); if (!title) return;
+    let dateKey = $("eDate").value || state.selected;
+    let time = $("eTime").value;
+    let owner = $("eWho").value || null;
     const ev = state.editEventId && state.events.find(x => x.id === state.editEventId);
-    const rem = $("eRem").value;
-    let remind_at;
-    if (rem === "keep") remind_at = ev?.remind_at ?? null;
-    else if (rem === "0") remind_at = null;
-    else remind_at = new Date(reminderBase(dateKey, time).getTime() - Number(rem) * 60000).toISOString();
-    const values = { title, start_at: start.toISOString(), all_day: !time, end_date: end, owner: $("eWho").value || null };
+    if (!ev && !state.parseIgnored.e){
+      const f = parseQuick(title);
+      if (f.any){ title = f.title; if (f.date) dateKey = f.date; if (f.time) time = f.time; if (f.hasWho) owner = f.assignee; }
+    }
+    const yearly = $("eYearly").checked;
+    let values, remind_at = null;
+    if (yearly){
+      const rd = $("eRemDays").value;
+      values = { title, start_at: new Date(`${dateKey}T00:00`).toISOString(), all_day: true, end_date: null, owner,
+                 yearly: true, remind_days: rd === "" ? null : Number(rd) };
+    } else {
+      let end = $("eEnd").value || null;
+      if (end && end < dateKey) return toast("Konec nemůže být dřív než začátek");
+      if (end === dateKey) end = null;
+      const start = new Date(`${dateKey}T${time || "00:00"}`);
+      const rem = $("eRem").value;
+      if (rem === "keep") remind_at = ev?.remind_at ?? null;
+      else if (rem !== "0") remind_at = new Date(reminderBase(dateKey, time).getTime() - Number(rem) * 60000).toISOString();
+      values = { title, start_at: start.toISOString(), all_day: !time, end_date: end, owner, yearly: false, remind_days: null };
+    }
     if (ev){
       if (!sameInstant(ev.remind_at, remind_at)) values.remind_at = remind_at;
       mutate({ table: "events", type: "update", ids: [ev.id], values });
     } else {
-      mutate({ table: "events", type: "insert", values: { id: uuid(), ...values, remind_at } });
+      mutate({ table: "events", type: "insert", values: { id: uuid(), ...values, remind_at, created_at: new Date().toISOString() } });
     }
     closeSheet("eventSheet");
     selectDay(dateKey);
@@ -1093,8 +1546,9 @@ const APP_VERSION = "3.0.0";
         <button type="button" class="check ${i.done ? "on" : ""}" data-shop-toggle="${esc(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? "Vrátit do nákupu" : "Koupeno"}: ${esc(i.title)}"><i>${i.done ? "✓" : ""}</i></button>
         <div class="body" data-shop-toggle="${esc(i.id)}" role="button" tabindex="0" aria-label="${esc(i.title)}">
           <div class="title">${esc(i.title)}${i.qty ? ` <span class="pill" style="--pc:var(--accent)">${esc(i.qty)}</span>` : ""}</div>
-          ${m ? `<div class="meta"><span class="who"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</span></div>` : ""}
+          ${m && !state.store ? `<div class="meta"><span class="who"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</span></div>` : ""}
         </div>
+        <button type="button" class="x" data-shop-edit="${esc(i.id)}" aria-label="Upravit ${esc(i.title)}">✎</button>
       </div>
     </div>`;
   }
@@ -1102,14 +1556,16 @@ const APP_VERSION = "3.0.0";
     if (!state.loaded && !state.shop.length){ $("shopList").innerHTML = skeleton(); return; }
     const open = state.shop.filter(i => !i.done).sort((a,b) => (a.created_at || "").localeCompare(b.created_at || ""));
     const done = state.shop.filter(i => i.done).sort((a,b) => (b.created_at || "").localeCompare(a.created_at || ""));
-    let html = open.length ? open.map(shopHtml).join("") : `<div class="empty">Nákupní seznam je prázdný 🛒</div>`;
+    const groups = CATS.map(([k, label]) => [label, open.filter(i => catOf(i) === k)]).filter(g => g[1].length);
+    let html = !open.length ? `<div class="empty">Nákupní seznam je prázdný 🛒</div>`
+      : groups.length === 1 ? groups[0][1].map(shopHtml).join("")
+      : groups.map(([label, items]) => `<div class="group-title"><span>${label}</span><span>${items.length}</span></div>` + items.map(shopHtml).join("")).join("");
     if (done.length){
       html += `<div class="group-title"><button type="button" class="ghost sm" id="toggleBought">${state.showBought ? "Skrýt" : "Zobrazit"} koupené (${done.length})</button>
         <button type="button" class="ghost sm" id="clearBought">Smazat koupené</button></div>`;
-      if (state.showBought) html += done.map(shopHtml).join("");
+      if (state.showBought && !state.store) html += done.map(shopHtml).join("");
     }
     $("shopList").innerHTML = html;
-    // našeptávání z historie (bez toho, co už v seznamu je)
     const openTitles = new Set(open.map(i => i.title.toLowerCase()));
     $("shopHist").innerHTML = readJSON(LS.shopHist, []).filter(t => !openTitles.has(t.toLowerCase()))
       .map(t => `<option value="${esc(t)}"></option>`).join("");
@@ -1117,9 +1573,23 @@ const APP_VERSION = "3.0.0";
   function toggleShop(id){
     const i = state.shop.find(x => x.id === id); if (!i) return;
     haptic();
-    mutate({ table: "shopping_items", type: "update", ids: [id], values: { done: !i.done } });
+    const done = !i.done, wasOpen = state.shop.filter(x => !x.done).length;
+    mutate({ table: "shopping_items", type: "update", ids: [id], values: { done } });
+    if (done && wasOpen === 1){ confetti(); toast("Nakoupeno 🎉"); }
+  }
+  function addShopItems(items){
+    const now = Date.now();
+    const rows = items.map((x, n) => ({ id: uuid(), title: x.title, qty: x.qty || null, category: x.category || guessCategory(x.title),
+      done: false, created_by: state.user.id, created_at: new Date(now + n).toISOString() }));
+    if (rows.length) mutate({ table: "shopping_items", type: "insert", values: rows });
+    const hist = readJSON(LS.shopHist, []);
+    for (const r of rows){ const i = hist.findIndex(t => t.toLowerCase() === r.title.toLowerCase()); if (i >= 0) hist.splice(i, 1); hist.unshift(r.title); }
+    writeJSON(LS.shopHist, hist.slice(0, 150));
+    return rows.length;
   }
   $("shopList").addEventListener("click", (e) => {
+    const ed = e.target.closest("[data-shop-edit]");
+    if (ed) return openShopSheet(ed.dataset.shopEdit);
     const t = e.target.closest("[data-shop-toggle]");
     if (t) return toggleShop(t.dataset.shopToggle);
     if (e.target.id === "toggleBought"){ state.showBought = !state.showBought; renderShop(); }
@@ -1131,18 +1601,97 @@ const APP_VERSION = "3.0.0";
   $("shopForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = $("shTitle").value.trim(); if (!title) return;
-    const qty = $("shQty").value.trim() || null;
-    mutate({ table: "shopping_items", type: "insert", values: {
-      id: uuid(), title, qty, done: false, created_by: state.user.id, created_at: new Date().toISOString() } });
-    const hist = readJSON(LS.shopHist, []).filter(t => t.toLowerCase() !== title.toLowerCase());
-    hist.unshift(title); writeJSON(LS.shopHist, hist.slice(0, 150));
+    addShopItems([{ title, qty: $("shQty").value.trim() || null }]);
     $("shTitle").value = ""; $("shQty").value = "";
-    $("shTitle").focus(); // klávesnice zůstane otevřená pro další položku
+    $("shTitle").focus();
+  });
+
+  function openShopSheet(id){
+    const i = state.shop.find(x => x.id === id); if (!i) return;
+    state.editShopId = id;
+    $("seTitle").value = i.title; $("seQty").value = i.qty || ""; $("seCat").value = catOf(i);
+    openSheet("shopSheet", "ssH");
+  }
+  $("shopEditForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("seTitle").value.trim(); if (!title || !state.editShopId) return;
+    mutate({ table: "shopping_items", type: "update", ids: [state.editShopId],
+             values: { title, qty: $("seQty").value.trim() || null, category: $("seCat").value } });
+    closeSheet("shopSheet");
+  });
+  $("seDelete").addEventListener("click", () => {
+    const id = state.editShopId; closeSheet("shopSheet");
+    if (id) deleteWithUndo("shopping_items", [id], "Smazáno");
+  });
+
+  // režim „Jsem v obchodě“: větší položky, displej nezhasne
+  let wakeLock = null;
+  async function requestWakeLock(){
+    try { if ("wakeLock" in navigator && !document.hidden) wakeLock = await navigator.wakeLock.request("screen"); } catch { /* nepodporováno */ }
+  }
+  function setStoreMode(on){
+    state.store = on;
+    document.body.classList.toggle("store", on);
+    $("storeBtn").setAttribute("aria-pressed", on);
+    $("storeBtn").textContent = on ? "🏪 V obchodě – ukončit" : "🏪 Jsem v obchodě";
+    if (on){ requestWakeLock(); if (!("wakeLock" in navigator)) toast("Telefon nepodporuje držení displeje"); }
+    else { wakeLock?.release().catch(() => {}); wakeLock = null; }
+    renderShop();
+  }
+  $("storeBtn").addEventListener("click", () => setStoreMode(!state.store));
+
+  // šablony
+  function renderTemplates(){
+    const openTitles = new Set(state.shop.filter(i => !i.done).map(i => i.title.toLowerCase()));
+    $("tplList").innerHTML = state.templates.length ? [...state.templates].sort((a,b) => a.name.localeCompare(b.name, "cs")).map(t => {
+      const items = Array.isArray(t.items) ? t.items : [];
+      const missing = items.filter(x => !openTitles.has(String(x.title).toLowerCase())).length;
+      return `<div class="tpl">
+        <div class="grow"><div style="font-weight:600">${esc(t.name)}</div>
+          <div class="hint">${esc(items.map(x => x.title).slice(0, 6).join(", "))}${items.length > 6 ? "…" : ""}</div></div>
+        <button type="button" class="btn sm" data-tpl-add="${esc(t.id)}" ${missing ? "" : "disabled"}>＋ ${missing}</button>
+        <button type="button" class="x" data-tpl-del="${esc(t.id)}" aria-label="Smazat šablonu ${esc(t.name)}">🗑</button>
+      </div>`;
+    }).join("") : `<p class="hint">Zatím žádné šablony. Napiš si nákup a ulož ho níže.</p>`;
+  }
+  $("tplBtn").addEventListener("click", () => { renderTemplates(); $("tplName").value = ""; openSheet("tplSheet", "tpH"); });
+  $("tplList").addEventListener("click", (e) => {
+    const a = e.target.closest("[data-tpl-add]");
+    if (a){
+      const t = state.templates.find(x => x.id === a.dataset.tplAdd); if (!t) return;
+      const openTitles = new Set(state.shop.filter(i => !i.done).map(i => i.title.toLowerCase()));
+      const n = addShopItems((t.items || []).filter(x => x && x.title && !openTitles.has(String(x.title).toLowerCase()))
+        .map(x => ({ title: String(x.title).slice(0, 200), qty: x.qty ? String(x.qty).slice(0, 30) : null, category: CAT_LABEL[x.category] ? x.category : null })));
+      closeSheet("tplSheet"); toast(`Přidáno ${n} položek ze šablony „${t.name}“`);
+      return;
+    }
+    const d = e.target.closest("[data-tpl-del]");
+    if (d) deleteWithUndo("shopping_templates", [d.dataset.tplDel], "Šablona smazána");
+  });
+  $("tplForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("tplName").value.trim(); if (!name) return;
+    const items = state.shop.filter(i => !i.done).map(i => ({ title: i.title, qty: i.qty || null, category: catOf(i) }));
+    if (!items.length) return toast("Nákupní seznam je prázdný – není co uložit");
+    mutate({ table: "shopping_templates", type: "insert", values: { id: uuid(), name, items, created_by: state.user.id, created_at: new Date().toISOString() } });
+    $("tplName").value = ""; toast(`Šablona „${name}“ uložena (${items.length} položek)`);
   });
 
   /* =====================================================================
-     VÍCE: účet, instalace, notifikace, synchronizace
+     VÍCE: účet, statistika, instalace, notifikace, iCal, záloha, koš
      ===================================================================== */
+  function renderStats(){
+    const since = weekStart(new Date()).getTime();
+    const done = state.tasks.filter(t => t.done && t.done_at && new Date(t.done_at).getTime() >= since);
+    const rows = state.members.map(m => [m.name, m.color, done.filter(t => t.done_by === m.user_id).length]);
+    const unknown = done.filter(t => !t.done_by || !member(t.done_by)).length;
+    if (unknown) rows.push(["Nezjištěno", "#8b949e", unknown]);
+    const max = Math.max(1, ...rows.map(r => r[2]));
+    $("stats").innerHTML = done.length ? rows.map(([n, c, v]) => `<div class="stat"><span style="min-width:90px">${esc(n)}</span>
+        <span class="bar"><i style="width:${Math.round(v / max * 100)}%;background:${esc(c)}"></i></span><b>${v}</b></div>`).join("")
+      : `<p class="hint">Tento týden zatím nic hotového. Hurá do toho 💪</p>`;
+  }
+  function icalUrl(){ const t = me()?.ical_token; return t ? `${SUPABASE_URL}/rest/v1/rpc/ics?token=${t}&apikey=${SUPABASE_KEY}` : ""; }
   function renderMore(){
     const m = me();
     $("meName").textContent = m ? m.name : "";
@@ -1151,8 +1700,13 @@ const APP_VERSION = "3.0.0";
     if (m && document.activeElement?.closest("#ntfyForm") == null){
       $("nTopic").value = m.ntfy_topic || "";
       $("nHour").value = m.digest_hour == null ? "" : String(m.digest_hour);
+      $("nChanges").checked = m.notify_changes !== false;
+      $("nNag").checked = m.nag_red !== false;
     }
-    renderInstall();
+    const url = icalUrl();
+    $("icalUrl").textContent = url || "Odkaz se objeví po připojení.";
+    $("icalApple").href = url ? url.replace(/^https:/, "webcal:") : "#";
+    renderInstall(); renderStats();
   }
   function renderInstall(){
     const standalone = isStandalone();
@@ -1203,45 +1757,158 @@ const APP_VERSION = "3.0.0";
       toast(r.ok ? "Test odeslán – mrkni do mobilu" : "ntfy vrátil chybu " + r.status);
     } catch { toast("Nepodařilo se spojit s ntfy.sh"); }
   });
-  $("ntfyForm").addEventListener("submit", async (e) => {
+  async function updateMe(values, okMsg){
+    if (!navigator.onLine){ toast("Nastavení se ukládá jen online"); return false; }
+    const { error } = await sb.from("members").update(values).eq("user_id", state.user.id);
+    if (error){ console.error(error); toast("Chyba: " + error.message); return false; }
+    document.activeElement?.blur();
+    await loadMembers(); renderMore(); if (okMsg) toast(okMsg);
+    return true;
+  }
+  $("ntfyForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const topic = $("nTopic").value.trim();
     if (topic && !/^[A-Za-z0-9_-]{8,64}$/.test(topic)) return toast("Téma: jen písmena, čísla, - a _ (8–64 znaků)");
-    if (!navigator.onLine) return toast("Nastavení se ukládá jen online");
-    const hour = $("nHour").value === "" ? null : Number($("nHour").value);
-    const { error } = await sb.from("members").update({ ntfy_topic: topic || null, digest_hour: hour }).eq("user_id", state.user.id);
-    if (error){ console.error(error); return toast("Chyba: " + error.message); }
-    document.activeElement?.blur();
-    await loadMembers(); renderMore(); toast("Nastavení uloženo");
+    updateMe({ ntfy_topic: topic || null, digest_hour: $("nHour").value === "" ? null : Number($("nHour").value),
+               notify_changes: $("nChanges").checked, nag_red: $("nNag").checked }, "Nastavení uloženo");
   });
-  $("syncBtn").addEventListener("click", () => refresh(true));
 
+  // iCal
+  $("icalCopy").addEventListener("click", async () => {
+    const url = icalUrl(); if (!url) return;
+    try { await navigator.clipboard.writeText(url); toast("Odkaz zkopírován"); }
+    catch { prompt("Zkopíruj odkaz:", url); }
+  });
+  $("icalNew").addEventListener("click", () => {
+    if (!confirm("Starý odkaz přestane fungovat a v kalendářích ho bude potřeba přidat znovu. Pokračovat?")) return;
+    updateMe({ ical_token: randomHex(32) }, "Nový odkaz vytvořen");
+  });
+  function icsEsc(t){ return String(t ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  const icsUtc = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const icsDay = (key) => key.replace(/-/g, "");
+  $("icalDownload").addEventListener("click", () => {
+    const stamp = icsUtc(new Date()), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nase veci//CS", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Naše věci"];
+    for (const ev of state.events){
+      const s = eventStartDay(ev);
+      L.push("BEGIN:VEVENT", `UID:${ev.id}@nase-veci`, `DTSTAMP:${stamp}`);
+      if (ev.all_day || ev.yearly){
+        L.push(`DTSTART;VALUE=DATE:${icsDay(s)}`, `DTEND;VALUE=DATE:${icsDay(ymd(addDays(parseYmd(ev.end_date && ev.end_date > s ? ev.end_date : s), 1)))}`);
+      } else {
+        const st = new Date(ev.start_at);
+        const en = ev.end_date && ev.end_date > s ? new Date(`${ev.end_date}T${hhmm(st)}`) : st;
+        L.push(`DTSTART:${icsUtc(st)}`, `DTEND:${icsUtc(new Date(en.getTime() + 3600e3))}`);
+      }
+      if (ev.yearly) L.push("RRULE:FREQ=YEARLY");
+      L.push(`SUMMARY:${icsEsc((ev.yearly ? "🎂 " : "") + ev.title)}`, "END:VEVENT");
+    }
+    for (const t of state.tasks.filter(t => !t.done && t.due_date)){
+      L.push("BEGIN:VEVENT", `UID:${t.id}@nase-veci-ukol`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${icsDay(t.due_date)}`,
+             `DTEND;VALUE=DATE:${icsDay(ymd(addDays(parseYmd(t.due_date), 1)))}`, `SUMMARY:${icsEsc("✓ " + t.title)}`, "END:VEVENT");
+    }
+    L.push("END:VCALENDAR");
+    download("nase-veci.ics", L.join("\r\n") + "\r\n", "text/calendar");
+  });
+
+  // záloha
+  const BACKUP_TABLES = ["tasks", "events", "shopping_items", "shopping_templates"];
+  $("backupBtn").addEventListener("click", async () => {
+    const data = { tasks: state.tasks, events: state.events, shopping_items: state.shop, shopping_templates: state.templates };
+    if (navigator.onLine){
+      const res = await Promise.all(BACKUP_TABLES.map(t => sb.from(t).select("*")));
+      if (res.every(r => !r.error)) BACKUP_TABLES.forEach((t, i) => { data[t] = res[i].data; });
+      else toast("Ze serveru se nepodařilo načíst vše, ukládám to, co je v telefonu");
+    }
+    download(`nase-veci-zaloha-${ymd(new Date())}.json`,
+      JSON.stringify({ app: "nase-veci", version: APP_VERSION, exported_at: new Date().toISOString(), ...data }, null, 2), "application/json");
+    toast("Záloha stažena");
+  });
+  $("restoreBtn").addEventListener("click", () => $("restoreFile").click());
+  $("restoreFile").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0]; e.target.value = "";
+    if (!file) return;
+    let j;
+    try { j = JSON.parse(await file.text()); } catch { return toast("Soubor není platná záloha"); }
+    if (j?.app !== "nase-veci") return toast("Soubor není záloha appky Naše věci");
+    const valid = (r) => r && typeof r === "object" && typeof r.id === "string" && /^[0-9a-f-]{36}$/i.test(r.id);
+    const plan = BACKUP_TABLES.map(t => {
+      const have = new Set(state[KEY_OF[t]].map(r => r.id));
+      return [t, (Array.isArray(j[t]) ? j[t] : []).filter(valid).filter(r => !have.has(r.id))];
+    });
+    const total = plan.reduce((n, [, rows]) => n + rows.length, 0);
+    if (!total) return toast("V záloze není nic, co by chybělo");
+    const labels = { tasks: "úkolů", events: "událostí", shopping_items: "položek nákupu", shopping_templates: "šablon" };
+    if (!confirm("Obnovit ze zálohy?\n" + plan.filter(p => p[1].length).map(([t, r]) => `• ${r.length} ${labels[t]}`).join("\n"))) return;
+    for (const [t, rows] of plan) for (let i = 0; i < rows.length; i += 200) mutate({ table: t, type: "insert", values: rows.slice(i, i + 200) });
+    toast(`Obnoveno ${total} položek`);
+  });
+
+  // koš
+  async function openTrash(){
+    if (!navigator.onLine) return toast("Koš je dostupný jen online");
+    $("trashList").innerHTML = skeleton();
+    openSheet("trashSheet", "trH");
+    const { data, error } = await sb.from("trash").select("*").order("deleted_at", { ascending: false });
+    if (error){ console.error(error); $("trashList").innerHTML = `<p class="hint">Koš se nepodařilo načíst.</p>`; return; }
+    state.trash = data || []; renderTrash();
+  }
+  function renderTrash(){
+    $("trashEmpty").classList.toggle("hidden", !state.trash.length);
+    $("trashList").innerHTML = state.trash.length ? state.trash.map(r => {
+      const d = new Date(r.deleted_at), who = member(r.deleted_by)?.name;
+      return `<div class="tpl"><span aria-hidden="true">${r.table_name === "events" ? "📅" : "✓"}</span>
+        <div class="grow"><div>${esc(r.data?.title || "(bez názvu)")}</div>
+          <div class="hint">smazáno ${d.getDate()}. ${d.getMonth() + 1}. ${hhmm(d)}${who ? " · " + esc(who) : ""}</div></div>
+        <button type="button" class="btn sm" data-tr-restore="${esc(r.id)}">Obnovit</button>
+        <button type="button" class="x" data-tr-del="${esc(r.id)}" aria-label="Smazat natrvalo">✕</button></div>`;
+    }).join("") : `<p class="hint">Koš je prázdný.</p>`;
+  }
+  $("trashBtn").addEventListener("click", openTrash);
+  $("trashList").addEventListener("click", async (e) => {
+    const rs = e.target.closest("[data-tr-restore]");
+    if (rs){
+      const r = state.trash.find(x => x.id === rs.dataset.trRestore); if (!r || !KEY_OF[r.table_name]) return;
+      mutate({ table: r.table_name, type: "insert", values: [r.data] });
+      state.trash = state.trash.filter(x => x.id !== r.id); renderTrash(); toast("Obnoveno");
+      return;
+    }
+    const dl = e.target.closest("[data-tr-del]");
+    if (dl){
+      const { error } = await sb.from("trash").delete().eq("id", dl.dataset.trDel);
+      if (error) return toast("Chyba: " + error.message);
+      state.trash = state.trash.filter(x => x.id !== dl.dataset.trDel); renderTrash();
+    }
+  });
+  $("trashEmpty").addEventListener("click", async () => {
+    if (!confirm(`Natrvalo smazat ${state.trash.length} položek z koše?`)) return;
+    const { error } = await sb.from("trash").delete().in("id", state.trash.map(x => x.id));
+    if (error) return toast("Chyba: " + error.message);
+    state.trash = []; renderTrash(); toast("Koš vysypán");
+  });
+
+  $("syncBtn").addEventListener("click", () => refresh(true));
   async function refresh(showToast){
     if (!navigator.onLine){ toast("Jsi offline"); return; }
-    await flush(); await loadAll();
+    await flush(); await loadAll(); await loadMembers();
     if (showToast) toast("Aktualizováno");
   }
 
   /* =====================================================================
-     PANELY (dialog jako spodní panel)
+     PANELY
      ===================================================================== */
   function openSheet(id, focusId){
     const d = $(id);
     if (!d.open) d.showModal();
-    // u nového záznamu rovnou klávesnice, u úpravy ne.
-    // Musí být synchronně v rámci klepnutí, jinak iOS klávesnici neotevře.
-    $(focusId)?.focus();
+    $(focusId)?.focus(); // synchronně v rámci klepnutí, jinak iOS klávesnici neotevře
   }
   function closeSheet(id){ const d = $(id); if (d.open) d.close(); }
   document.querySelectorAll("dialog.sheet").forEach(d => {
     d.addEventListener("click", (e) => {
       if (e.target.closest("[data-close]")) return d.close();
       if (e.target !== d) return;
-      const r = d.getBoundingClientRect(); // klepnutí na ztmavené pozadí zavře panel
+      const r = d.getBoundingClientRect();
       if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) d.close();
     });
   });
-  // klávesnice na iOS: posunout panel nad ni
   if (window.visualViewport){
     const vv = window.visualViewport;
     const onVV = () => {
@@ -1252,9 +1919,8 @@ const APP_VERSION = "3.0.0";
   }
 
   /* =====================================================================
-     GESTA: přejetí položky, potažení dolů
+     GESTA
      ===================================================================== */
-  // Po přejetí prohlížeč někdy pošle i „click“ – ten spolkneme, ale jen na stejném prvku a hned po gestu.
   let swallow = null;
   function swallowNextClick(el){ swallow = { el, until: Date.now() + 400 }; }
   document.addEventListener("click", (e) => {
@@ -1314,9 +1980,8 @@ const APP_VERSION = "3.0.0";
       reset(s.w, s.fg); s = null;
     });
   }
-  ["taskList", "dayList", "shopList"].forEach(id => initSwipe($(id)));
+  ["taskList", "dayList", "weekView", "shopList"].forEach(id => initSwipe($(id)));
 
-  // potažení dolů = obnovit
   (() => {
     const ptr = $("ptr"), icon = ptr.firstElementChild;
     let p = null; const ARM = 130;
@@ -1347,7 +2012,7 @@ const APP_VERSION = "3.0.0";
   })();
 
   /* =====================================================================
-     SERVICE WORKER (offline + aktualizace)
+     SERVICE WORKER
      ===================================================================== */
   let updateRequested = false;
   function applyUpdate(){
