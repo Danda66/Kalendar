@@ -105,8 +105,8 @@ alter table public.shopping_items enable row level security;
 drop policy if exists "shopping_items_members" on public.shopping_items;
 create policy "shopping_items_members" on public.shopping_items
   for all to authenticated
-  using      (exists (select 1 from public.members m where m.user_id = (select auth.uid())))
-  with check (exists (select 1 from public.members m where m.user_id = (select auth.uid())));
+  using (public.is_member())
+  with check (public.is_member());
 
 revoke all on public.shopping_items from anon;
 grant select, insert, update, delete on public.shopping_items to authenticated;
