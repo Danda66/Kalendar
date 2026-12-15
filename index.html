@@ -172,6 +172,26 @@
   .stat .bar{flex:1;height:10px;border-radius:5px;background:var(--track);overflow:hidden}
   .stat .bar i{display:block;height:100%;border-radius:5px}
   .stat b{min-width:26px;text-align:right}
+  .sugg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-4px 0 10px}
+  .sugg .chip{min-height:34px;font-size:13px;padding:0 12px}
+  .card.low{border-color:var(--warn)}
+  .item.urgent{--pc:var(--p1)}
+  .cat-row{display:flex;align-items:center;gap:6px;min-height:44px;border-bottom:1px solid var(--border)}
+  .cat-row span{flex:1}
+  .cat-row .x:disabled{opacity:.3}
+  .emoji-pick{display:flex;gap:6px;flex-wrap:wrap}
+  .emoji-pick button{width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:20px;cursor:pointer}
+  .emoji-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--card2)}
+  .photo-prev{max-width:100%;max-height:260px;border-radius:12px;display:block;margin:6px 0}
+  .shop-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:10px 4px}
+  .shop-sum b{color:var(--text)}
+  .linklike{background:none;border:none;color:var(--text);font-weight:600;font-size:15px;padding:4px 0;cursor:pointer;text-align:left;min-height:32px}
+  .month-bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:12px}
+  .month-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--muted);height:100%}
+  .month-bars i{display:block;width:100%;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:2px}
+  .kpi{display:flex;gap:10px;flex-wrap:wrap}
+  .kpi div{flex:1 1 120px;background:var(--bg);border-radius:12px;padding:10px 12px}
+  .kpi b{display:block;font-size:18px;margin-top:2px}
 
   /* spodní lišta */
   .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);padding-bottom:var(--safe-b)}
@@ -291,19 +311,26 @@
 
     <!-- NÁKUP -->
     <section id="view-shop" class="view hidden" aria-label="Nákupní seznam">
+      <div class="chips" id="shopLists" role="toolbar" aria-label="Seznamy"></div>
       <form id="shopForm" class="card shop-form" autocomplete="off">
         <label class="sr" for="shTitle">Co koupit</label>
-        <input id="shTitle" class="grow" placeholder="Co koupit?" maxlength="200" list="shopHist" enterkeyhint="send" required>
+        <input id="shTitle" class="grow" placeholder="Co koupit?" title="Tip: 2x máslo, sýr 200 g, víc věcí oddělíš čárkou, ! = nutné" maxlength="400" list="shopHist" enterkeyhint="send" required>
         <label class="sr" for="shQty">Množství</label>
         <input id="shQty" class="qty" placeholder="Kolik" maxlength="30" enterkeyhint="send">
         <button class="btn" type="submit" aria-label="Přidat do nákupu">＋</button>
       </form>
       <datalist id="shopHist"></datalist>
+      <div class="sugg" id="shopFreq"></div>
+      <div id="shopLow"></div>
       <div class="tools">
-        <button type="button" class="ghost sm" id="storeBtn" aria-pressed="false">🏪 Jsem v obchodě</button>
+        <button type="button" class="ghost sm" id="storeBtn" aria-pressed="false">🏪 Jdu nakupovat</button>
         <button type="button" class="ghost sm" id="tplBtn">📋 Šablony</button>
+        <button type="button" class="ghost sm" id="recipeBtn">🍲 Recepty</button>
+        <button type="button" class="ghost sm" id="shareBtn">📤 Poslat</button>
+        <button type="button" class="ghost sm" id="listEditBtn">⚙ Seznam</button>
       </div>
       <div id="shopList"></div>
+      <div class="shop-sum hidden" id="shopSum"></div>
     </section>
 
     <!-- VÍCE -->
@@ -319,6 +346,11 @@
       <div class="card">
         <div class="label">📊 Hotovo tento týden</div>
         <div id="stats"></div>
+      </div>
+
+      <div class="card">
+        <div class="label">💰 Útrata za nákupy</div>
+        <div id="spend"></div>
       </div>
 
       <div class="card" id="installCard">
@@ -347,6 +379,7 @@
           </label>
           <label class="check-row"><input type="checkbox" id="nChanges"> 👫 Dát vědět, když druhý něco přidá nebo splní</label>
           <label class="check-row"><input type="checkbox" id="nNag"> 🔴 Připomínat důležité úkoly ve 12 a 17 h</label>
+          <label class="check-row"><input type="checkbox" id="nPing"> 🏪 Dát vědět druhému, když jdu nakupovat (v tomto telefonu)</label>
           <p class="hint">Téma funguje jako heslo – kdo ho zná, vidí tvoje notifikace. Proto je dlouhé a náhodné.</p>
           <div class="row" style="justify-content:space-between">
             <button type="button" class="ghost" id="nTest">Poslat test</button>
@@ -510,11 +543,93 @@
       <input id="seTitle" class="title-in" maxlength="200" required aria-label="Název">
       <div class="row">
         <label class="field">Množství<input id="seQty" maxlength="30"></label>
+        <label class="field">Cena celkem (Kč)<input id="sePrice" inputmode="decimal" maxlength="12" placeholder="nepovinné"></label>
+      </div>
+      <div class="row">
         <label class="field">Kategorie<select id="seCat"></select></label>
+        <label class="field">Seznam<select id="seList"></select></label>
+      </div>
+      <label class="check-row"><input type="checkbox" id="seUrgent"> 🔴 Nutně (dát nahoru)</label>
+      <label class="field">Poznámka<textarea id="seNote" maxlength="500" placeholder="tahle značka, bez laktózy…" style="min-height:64px"></textarea></label>
+      <div>
+        <div class="row">
+          <button type="button" class="ghost sm" id="sePhotoBtn">📷 Fotka</button>
+          <button type="button" class="ghost sm hidden" id="sePhotoDel">Odebrat fotku</button>
+        </div>
+        <input type="file" id="sePhotoFile" accept="image/*" capture="environment" class="hidden">
+        <img id="sePhotoImg" class="photo-prev hidden" alt="Fotka položky">
       </div>
     </div>
     <div class="actions">
       <button type="button" class="btn danger" id="seDelete">Smazat</button>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" data-close>Zrušit</button>
+      <button type="submit" class="btn">Uložit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Panel: seznam (obchod) -->
+<dialog id="listSheet" class="sheet" aria-labelledby="lsH">
+  <form id="listForm" autocomplete="off">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 id="lsH" tabindex="-1" autofocus>Nový seznam</h3>
+    <div class="stack">
+      <input id="lsName" class="title-in" maxlength="40" required placeholder="Název, např. Drogerie, Ikea…" aria-label="Název seznamu">
+      <div class="emoji-pick" id="lsEmoji" role="group" aria-label="Ikona seznamu"></div>
+      <div class="label" style="margin-bottom:0">Pořadí kategorií (jak chodíte obchodem)</div>
+      <div id="lsCats"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="lsDelete">Smazat</button>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" data-close>Zrušit</button>
+      <button type="submit" class="btn">Uložit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Panel: konec nákupu -->
+<dialog id="tripSheet" class="sheet" aria-labelledby="tsTripH">
+  <form id="tripForm" autocomplete="off">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 id="tsTripH">✅ Konec nákupu</h3>
+    <p class="hint" id="tripText"></p>
+    <input id="tripTotal" inputmode="decimal" maxlength="12" placeholder="Částka v Kč (nepovinné)" aria-label="Kolik nákup stál" style="width:100%;margin-top:10px">
+    <div class="actions">
+      <span class="spacer"></span>
+      <button type="button" class="ghost" id="tripSkip">Bez částky</button>
+      <button type="submit" class="btn">Uložit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Panel: recepty -->
+<dialog id="recipesSheet" class="sheet" aria-labelledby="rcH">
+  <div class="grab" aria-hidden="true"></div>
+  <h3 id="rcH" tabindex="-1" autofocus>🍲 Recepty</h3>
+  <p class="hint">Vyber počet porcí a ＋ přidá ingredience do nákupu (co už v seznamu je, se sečte).</p>
+  <div id="rcList" style="margin-top:8px"></div>
+  <div class="actions">
+    <button type="button" class="btn" id="rcNew">＋ Nový recept</button>
+    <span class="spacer"></span><button type="button" class="ghost" data-close>Zavřít</button>
+  </div>
+</dialog>
+
+<!-- Panel: recept -->
+<dialog id="recipeSheet" class="sheet" aria-labelledby="reH">
+  <form id="recipeForm" autocomplete="off">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 id="reH" tabindex="-1" autofocus>Nový recept</h3>
+    <div class="stack">
+      <input id="reName" class="title-in" maxlength="80" required placeholder="Název, např. Svíčková" aria-label="Název receptu">
+      <label class="field">Počet porcí<input id="reServ" type="number" min="1" max="50" inputmode="numeric"></label>
+      <label class="field">Ingredience – každá na řádek (např. „500 g hovězí“, „2 cibule“)
+        <textarea id="reItems" style="min-height:140px" placeholder="800 g hovězí zadní&#10;2 mrkve&#10;1 celer&#10;250 ml smetany"></textarea></label>
+      <label class="field">Postup (nepovinné)<textarea id="reNote" maxlength="4000"></textarea></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="reDelete">Smazat</button>
       <span class="spacer"></span>
       <button type="button" class="ghost" data-close>Zrušit</button>
       <button type="submit" class="btn">Uložit</button>
@@ -554,14 +669,15 @@
 const SUPABASE_URL = "https://odksjmipazhzyflpgbjw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_M-KLnNBEXnCMttJX6R0NZg_ch3WGHET";
 /* ============================================= */
-const APP_VERSION = "4.0.0";
+const APP_VERSION = "5.0.0";
 
 (() => {
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = (id) => document.getElementById(id);
 
   const LS = { cache: "nv-cache-v1", outbox: "nv-outbox-v1", tab: "nv-tab", shopHist: "nv-shop-hist",
-               installDismissed: "nv-install-dismissed", sort: "nv-sort", calMode: "nv-cal-mode" };
+               installDismissed: "nv-install-dismissed", sort: "nv-sort", calMode: "nv-cal-mode",
+               listId: "nv-list", trip: "nv-trip", ping: "nv-ping" };
   const DNY = ["Ne","Po","Út","St","Čt","Pá","So"];
   const DNY_FULL = ["Neděle","Pondělí","Úterý","Středa","Čtvrtek","Pátek","Sobota"];
   const MESICE = ["Leden","Únor","Březen","Duben","Květen","Červen","Červenec","Srpen","Září","Říjen","Listopad","Prosinec"];
@@ -576,7 +692,8 @@ const APP_VERSION = "4.0.0";
   };
   const prio = (p) => PRIO[p] || PRIO[3];
   // tabulka v DB → klíč ve state
-  const KEY_OF = { tasks: "tasks", events: "events", shopping_items: "shop", shopping_templates: "templates" };
+  const KEY_OF = { tasks: "tasks", events: "events", shopping_items: "shop", shopping_templates: "templates",
+                   shopping_lists: "lists", recipes: "recipes", shopping_trips: "trips" };
   const SWIPE_THRESHOLD = 90;
   const SORTS = { date: "Termín", prio: "Priorita", who: "Osoba" };
 
@@ -603,7 +720,8 @@ const APP_VERSION = "4.0.0";
 
   const today0 = new Date();
   const state = {
-    user: null, members: [], tasks: [], events: [], shop: [], templates: [],
+    user: null, members: [], tasks: [], events: [], shop: [], templates: [], lists: [], recipes: [], trips: [], frequent: [], low: [],
+    listId: localStorage.getItem("nv-list") || "00000000-0000-4000-8000-000000000001", trip: readJSON("nv-trip", null), editListId: null, editRecipeId: null,
     filter: "all", sort: localStorage.getItem(LS.sort) || "date", showDone: false, showBought: false, tab: "tasks",
     calMode: localStorage.getItem(LS.calMode) === "week" ? "week" : "month",
     month: firstOfMonth(today0), selected: ymd(today0),
@@ -816,7 +934,8 @@ const APP_VERSION = "4.0.0";
   function saveCache(){
     if (!state.user) return;
     writeJSON(LS.cache, { uid: state.user.id, email: state.user.email || "", members: state.members,
-      tasks: state.tasks, events: state.events, shop: state.shop, templates: state.templates, at: Date.now() });
+      tasks: state.tasks, events: state.events, shop: state.shop, templates: state.templates,
+      lists: state.lists, recipes: state.recipes, trips: state.trips, frequent: state.frequent, low: state.low, at: Date.now() });
   }
   function saveOutbox(){ writeJSON(LS.outbox, state.outbox); }
   function clearLocal(){ localStorage.removeItem(LS.cache); localStorage.removeItem(LS.outbox); state.outbox = []; }
@@ -885,13 +1004,17 @@ const APP_VERSION = "4.0.0";
     if (loading) return loading;
     loading = (async () => {
       const since = ymd(addDays(new Date(), -120));
-      const [t, e, s, tp] = await Promise.all([
+      const tripsSince = addDays(new Date(), -400).toISOString();
+      const [t, e, s, tp, ls, rc, tr] = await Promise.all([
         sb.from("tasks").select("*").order("created_at"),
         sb.from("events").select("*").or(`start_at.gte.${since},end_date.gte.${since},yearly.eq.true`).order("start_at"),
         sb.from("shopping_items").select("*").order("created_at"),
         sb.from("shopping_templates").select("*").order("name"),
+        sb.from("shopping_lists").select("*").order("position"),
+        sb.from("recipes").select("*").order("name"),
+        sb.from("shopping_trips").select("*").gte("finished_at", tripsSince).order("finished_at"),
       ]);
-      const all = [t, e, s, tp];
+      const all = [t, e, s, tp, ls, rc, tr];
       const failed = all.filter(r => r.error);
       if (failed.length){
         console.error(...failed.map(r => r.error));
@@ -901,10 +1024,14 @@ const APP_VERSION = "4.0.0";
       if (!e.error) state.events = e.data || [];
       if (!s.error) state.shop = s.data || [];
       if (!tp.error) state.templates = tp.data || [];
+      if (!ls.error) state.lists = ls.data || [];
+      if (!rc.error) state.recipes = rc.data || [];
+      if (!tr.error) state.trips = tr.data || [];
       for (const op of state.outbox) applyOp(op);
       if (failed.length < all.length) saveCache();
       state.loaded = true;
       renderData();
+      loadSuggestions();
     })();
     return loading.finally(() => { loading = null; });
   }
@@ -954,6 +1081,8 @@ const APP_VERSION = "4.0.0";
   function showLogin(){
     state.started = false; state.user = null; state.loaded = false;
     state.members = []; state.tasks = []; state.events = []; state.shop = []; state.templates = [];
+    state.lists = []; state.recipes = []; state.trips = []; state.frequent = []; state.low = [];
+    state.trip = null; localStorage.removeItem(LS.trip); if (state.store) setStoreMode(false);
     if (state.channel){ sb.removeChannel(state.channel); state.channel = null; }
     document.querySelectorAll("dialog[open]").forEach(d => d.close());
     $("app").classList.add("hidden"); $("login").classList.remove("hidden");
@@ -961,13 +1090,16 @@ const APP_VERSION = "4.0.0";
   }
 
   const cache = readJSON(LS.cache, null);
+  let bootFromCache = false;
   if (cache?.uid){
     state.user = { id: cache.uid, email: cache.email };
     state.members = cache.members || []; state.tasks = cache.tasks || [];
     state.events = cache.events || []; state.shop = cache.shop || []; state.templates = cache.templates || [];
+    state.lists = cache.lists || []; state.recipes = cache.recipes || []; state.trips = cache.trips || [];
+    state.frequent = cache.frequent || []; state.low = cache.low || [];
     state.loaded = true;
     for (const op of state.outbox) applyOp(op);
-    showApp(); fillSelects(); renderAll();
+    bootFromCache = true; // vykreslí se až na konci skriptu (všechny konstanty už existují)
   }
 
   sb.auth.onAuthStateChange((event, session) => {
@@ -1040,6 +1172,8 @@ const APP_VERSION = "4.0.0";
   function renderData(){
     renderTasks(); renderCalendar(); renderShop(); renderStatus(); renderBadges(); renderStats();
     if ($("tplSheet").open) renderTemplates();
+    if ($("recipesSheet").open) renderRecipes();
+    renderSpend();
   }
   function renderStatus(){
     const n = state.outbox.length;
@@ -1064,7 +1198,6 @@ const APP_VERSION = "4.0.0";
   const FAB_LABEL = { tasks: "Přidat úkol", cal: "Přidat událost" };
   function setTab(tab){
     if (!["tasks","cal","shop","more"].includes(tab)) tab = "tasks";
-    if (tab !== "shop" && state.store) setStoreMode(false);
     state.tab = tab; localStorage.setItem(LS.tab, tab);
     for (const v of ["tasks","cal","shop","more"]) $("view-" + v).classList.toggle("hidden", v !== tab);
     document.querySelectorAll(".nb").forEach(b => {
@@ -1182,6 +1315,10 @@ const APP_VERSION = "4.0.0";
     if (!rows.length) return;
     mutate({ table, type: "delete", ids });
     toast(msg || "Smazáno", { action: "Zpět", ms: 5000, onAction: () => mutate({ table, type: "insert", values: rows }) });
+    const photos = table === "shopping_items" ? rows.filter(r => r.photo) : [];
+    if (photos.length) setTimeout(() => {
+      removePhotos(photos.filter(r => !state.shop.some(i => i.id === r.id)).map(r => r.photo));
+    }, 7000);
   }
 
   function onListClick(e){
@@ -1538,55 +1675,193 @@ const APP_VERSION = "4.0.0";
   /* =====================================================================
      NÁKUP
      ===================================================================== */
+  const DEFAULT_LIST = "00000000-0000-4000-8000-000000000001";
+  const LIST_EMOJI = ["🛒", "🧴", "🏠", "🔨", "💊", "🐶", "🎁", "👕", "🌱", "🍷"];
+  const keyOf = (t) => String(t || "").trim().toLocaleLowerCase("cs");
+  const listOfItem = (i) => i.list_id || DEFAULT_LIST;
+  function sortedLists(){
+    const ls = state.lists.length ? [...state.lists] : [{ id: DEFAULT_LIST, name: "Nákup", emoji: "🛒", cat_order: [], position: 0 }];
+    return ls.sort((a, b) => (a.position - b.position) || (a.id === DEFAULT_LIST ? -1 : b.id === DEFAULT_LIST ? 1 : (a.created_at || "").localeCompare(b.created_at || "")));
+  }
+  function currentList(){ const ls = sortedLists(); return ls.find(l => l.id === state.listId) || ls[0]; }
+  function catOrder(list){
+    const order = (Array.isArray(list?.cat_order) ? list.cat_order : []).filter(k => CAT_LABEL[k]);
+    return [...order, ...CATS.map(c => c[0]).filter(k => !order.includes(k))];
+  }
+  const listItems = (lid) => state.shop.filter(i => listOfItem(i) === lid);
+  const money = (n) => `${Number(n).toLocaleString("cs-CZ", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} Kč`;
+  const czItems = (n) => `${n} ${n === 1 ? "položka" : n >= 2 && n <= 4 ? "položky" : "položek"}`;
+
+  // ---------- množství: „2x“, „200 g“, „1,5 l“
+  const UNIT_RE = "x|×|ks|kusy|kusů|kus|kg|dkg|dag|g|ml|dl|l|balení|bal|pl|kelímky|kelímků|kelímek";
+  function parseQty(s){
+    const m = String(s ?? "").trim().match(new RegExp(`^(\\d+(?:[.,]\\d+)?)\\s*(${UNIT_RE})?\\.?$`, "i"));
+    if (!m) return null;
+    let u = (m[2] || "").toLowerCase();
+    if (/^(x|×|ks|kus)/.test(u)) u = "";
+    if (u === "dag") u = "dkg";
+    if (u === "bal") u = "balení";
+    return { n: Number(m[1].replace(",", ".")), u };
+  }
+  const fmtNum = (n) => (Math.round(n * 100) / 100).toLocaleString("cs-CZ", { maximumFractionDigits: 2 });
+  const fmtQty = (q) => q.u ? `${fmtNum(q.n)} ${q.u}` : fmtNum(q.n);
+  function mergeQty(oldQ, addQ){
+    const a = parseQty(oldQ), b = parseQty(addQ);
+    if (!oldQ && !addQ) return "2";
+    if (a && !addQ) return a.u ? oldQ : fmtQty({ n: a.n + 1, u: "" });
+    if (!oldQ && b) return b.u ? addQ : fmtQty({ n: b.n + 1, u: "" });
+    if (a && b && a.u === b.u) return fmtQty({ n: a.n + b.n, u: a.u });
+    return `${oldQ} + ${addQ}`.slice(0, 30);
+  }
+  function scaleQty(q, f){
+    const p = parseQty(q); if (!p || f === 1) return q || null;
+    let n = p.n * f;
+    if (!p.u) n = Math.max(1, Math.ceil(n - 1e-9));
+    else if ((p.u === "g" || p.u === "ml") && n >= 50) n = Math.round(n / 10) * 10;
+    return fmtQty({ n, u: p.u });
+  }
+  // „2x máslo“, „máslo 2x“, „sýr 200 g“, „3 rohlíky“, „léky !“ (nutné)
+  function parseShopLine(text){
+    let s = String(text).trim().replace(/\s+/g, " "), urgent = false, qty = null, m;
+    s = s.replace(/(^|\s)(!{1,3}|🔴)(?=\s|$)/u, () => { urgent = true; return " "; }).trim();
+    if ((m = s.match(new RegExp(`^(\\d+(?:[.,]\\d+)?)\\s*(${UNIT_RE})?\\.?\\s+(.+)$`, "i"))) && /\p{L}/u.test(m[3])){
+      qty = fmtQty(parseQty(m[1] + (m[2] || ""))); s = m[3];
+    } else if ((m = s.match(new RegExp(`^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s*(${UNIT_RE})?\\.?$`, "i"))) && /\p{L}/u.test(m[1])){
+      qty = fmtQty(parseQty(m[2] + (m[3] || ""))); s = m[1];
+    }
+    return { title: s.slice(0, 200), qty, urgent };
+  }
+  // „mléko, chleba; 2x máslo“ nebo víc řádků (desetinná čárka „1,5 l“ se nedělí)
+  const splitShopInput = (text) => String(text).split(/\n|;|,(?!\d)/).map(x => x.trim()).filter(Boolean);
+
+  // ---------- přidávání se slučováním duplicit
+  function addShopItems(items, opts = {}){
+    const lid = opts.listId || currentList().id;
+    const now = Date.now(), inserts = [], undo = [], notes = [];
+    items.forEach((x, n) => {
+      const k = keyOf(x.title); if (!k) return;
+      const pending = inserts.find(r => keyOf(r.title) === k);
+      if (pending){ pending.qty = mergeQty(pending.qty, x.qty); pending.urgent = pending.urgent || !!x.urgent; return; }
+      const ex = state.shop.find(i => listOfItem(i) === lid && keyOf(i.title) === k);
+      if (ex){
+        undo.push({ id: ex.id, values: { qty: ex.qty ?? null, done: !!ex.done, urgent: !!ex.urgent } });
+        const values = ex.done ? { done: false, qty: x.qty || ex.qty || null } : { qty: mergeQty(ex.qty, x.qty) };
+        if (x.urgent) values.urgent = true;
+        mutate({ table: "shopping_items", type: "update", ids: [ex.id], values });
+        notes.push(ex.done ? `${ex.title}: vráceno do seznamu` : `${ex.title}: už v seznamu → ${values.qty}`);
+        return;
+      }
+      inserts.push({ id: uuid(), list_id: lid, title: x.title, qty: x.qty || null, category: x.category || guessCategory(x.title),
+        urgent: !!x.urgent, done: false, created_by: state.user.id, created_at: new Date(now + n).toISOString() });
+    });
+    if (inserts.length) mutate({ table: "shopping_items", type: "insert", values: inserts });
+    const hist = readJSON(LS.shopHist, []);
+    for (const r of [...inserts].reverse()){ const i = hist.findIndex(t => keyOf(t) === keyOf(r.title)); if (i >= 0) hist.splice(i, 1); hist.unshift(r.title); }
+    writeJSON(LS.shopHist, hist.slice(0, 150));
+    const undoFn = () => {
+      if (inserts.length) mutate({ table: "shopping_items", type: "delete", ids: inserts.map(r => r.id) });
+      for (const u of undo) mutate({ table: "shopping_items", type: "update", ids: [u.id], values: u.values });
+    };
+    return { added: inserts.length, merged: undo.length, notes, undo: undoFn };
+  }
+  function reportAdd(res, suffix = ""){
+    if (!res.added && !res.merged) return;
+    const msg = res.added + res.merged === 1 && res.notes.length ? res.notes[0]
+      : `Přidáno ${res.added}${res.merged ? `, sloučeno ${res.merged}` : ""}${suffix}`;
+    toast(msg, { action: "Zpět", ms: 5000, onAction: res.undo });
+  }
+
+  // ---------- vykreslení
   function shopHtml(i){
     const m = member(i.created_by);
+    const meta = [
+      m && !state.store ? `<span class="who"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</span>` : "",
+      i.price != null ? `<span>${money(i.price)}</span>` : "",
+      i.note ? `<span title="${esc(i.note)}">📝 ${esc(i.note.length > 40 ? i.note.slice(0, 40) + "…" : i.note)}</span>` : "",
+      i.photo ? `<span aria-label="má fotku">📷</span>` : "",
+    ].filter(Boolean).join("");
     return `<div class="swipe" data-swipe="done delete" data-table="shopping_items" data-id="${esc(i.id)}">
       <div class="swipe-bg" aria-hidden="true"><span class="l">${i.done ? "↩ Vrátit" : "✓ Koupeno"}</span><span class="r">🗑 Smazat</span></div>
-      <div class="item ${i.done ? "done" : ""}">
+      <div class="item ${i.done ? "done" : ""} ${i.urgent && !i.done ? "urgent" : ""}">
         <button type="button" class="check ${i.done ? "on" : ""}" data-shop-toggle="${esc(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? "Vrátit do nákupu" : "Koupeno"}: ${esc(i.title)}"><i>${i.done ? "✓" : ""}</i></button>
-        <div class="body" data-shop-toggle="${esc(i.id)}" role="button" tabindex="0" aria-label="${esc(i.title)}">
-          <div class="title">${esc(i.title)}${i.qty ? ` <span class="pill" style="--pc:var(--accent)">${esc(i.qty)}</span>` : ""}</div>
-          ${m && !state.store ? `<div class="meta"><span class="who"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</span></div>` : ""}
+        <div class="body" data-shop-toggle="${esc(i.id)}" role="button" tabindex="0" aria-label="${esc(i.title)}${i.urgent ? ", nutné" : ""}">
+          <div class="title">${i.urgent && !i.done ? "🔴 " : ""}${esc(i.title)}${i.qty ? ` <span class="pill" style="--pc:var(--accent)">${esc(i.qty)}</span>` : ""}</div>
+          ${meta ? `<div class="meta">${meta}</div>` : ""}
         </div>
         <button type="button" class="x" data-shop-edit="${esc(i.id)}" aria-label="Upravit ${esc(i.title)}">✎</button>
       </div>
     </div>`;
   }
+  function renderShopLists(){
+    const cur = currentList();
+    $("shopLists").innerHTML = sortedLists().map(l => {
+      const n = listItems(l.id).filter(i => !i.done).length;
+      return `<button type="button" class="chip ${l.id === cur.id ? "active" : ""}" data-list="${esc(l.id)}" aria-pressed="${l.id === cur.id}">${esc(l.emoji)} ${esc(l.name)}${n ? ` · ${n}` : ""}</button>`;
+    }).join("") + `<button type="button" class="chip sort" data-list-new aria-label="Nový seznam">＋ Seznam</button>`;
+  }
   function renderShop(){
+    renderShopLists();
+    const list = currentList();
+    $("storeBtn").textContent = state.store ? "✅ Konec nákupu" : "🏪 Jdu nakupovat";
+    $("storeBtn").setAttribute("aria-pressed", state.store);
     if (!state.loaded && !state.shop.length){ $("shopList").innerHTML = skeleton(); return; }
-    const open = state.shop.filter(i => !i.done).sort((a,b) => (a.created_at || "").localeCompare(b.created_at || ""));
-    const done = state.shop.filter(i => i.done).sort((a,b) => (b.created_at || "").localeCompare(a.created_at || ""));
-    const groups = CATS.map(([k, label]) => [label, open.filter(i => catOf(i) === k)]).filter(g => g[1].length);
-    let html = !open.length ? `<div class="empty">Nákupní seznam je prázdný 🛒</div>`
-      : groups.length === 1 ? groups[0][1].map(shopHtml).join("")
-      : groups.map(([label, items]) => `<div class="group-title"><span>${label}</span><span>${items.length}</span></div>` + items.map(shopHtml).join("")).join("");
+    const items = listItems(list.id);
+    const open = items.filter(i => !i.done).sort((a, b) => (a.created_at || "").localeCompare(b.created_at || ""));
+    const done = items.filter(i => i.done).sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+    const urgent = open.filter(i => i.urgent), rest = open.filter(i => !i.urgent);
+    const groups = catOrder(list).map(k => [CAT_LABEL[k], rest.filter(i => catOf(i) === k)]).filter(g => g[1].length);
+    if (urgent.length) groups.unshift(["🔴 Nutně", urgent]);
+    let html = !open.length ? `<div class="empty">${esc(list.emoji)} Seznam „${esc(list.name)}“ je prázdný</div>`
+      : groups.length === 1 && !urgent.length ? groups[0][1].map(shopHtml).join("")
+      : groups.map(([label, its]) => `<div class="group-title ${label === "🔴 Nutně" ? "late" : ""}"><span>${label}</span><span>${its.length}</span></div>` + its.map(shopHtml).join("")).join("");
     if (done.length){
       html += `<div class="group-title"><button type="button" class="ghost sm" id="toggleBought">${state.showBought ? "Skrýt" : "Zobrazit"} koupené (${done.length})</button>
         <button type="button" class="ghost sm" id="clearBought">Smazat koupené</button></div>`;
       if (state.showBought && !state.store) html += done.map(shopHtml).join("");
     }
     $("shopList").innerHTML = html;
-    const openTitles = new Set(open.map(i => i.title.toLowerCase()));
-    $("shopHist").innerHTML = readJSON(LS.shopHist, []).filter(t => !openTitles.has(t.toLowerCase()))
-      .map(t => `<option value="${esc(t)}"></option>`).join("");
+    // odhad ceny
+    const priced = open.filter(i => i.price != null);
+    $("shopSum").classList.toggle("hidden", !priced.length);
+    $("shopSum").innerHTML = priced.length ? `<span>Odhad nákupu</span><b>${money(priced.reduce((s, i) => s + Number(i.price), 0))}${priced.length < open.length ? ` <span class="hint">(${priced.length} z ${open.length} má cenu)</span>` : ""}</b>` : "";
+    // našeptávání, často kupujete, dochází
+    const openKeys = new Set(open.map(i => keyOf(i.title)));
+    $("shopHist").innerHTML = readJSON(LS.shopHist, []).filter(t => !openKeys.has(keyOf(t))).map(t => `<option value="${esc(t)}"></option>`).join("");
+    const freq = state.frequent.filter(f => !openKeys.has(keyOf(f.title))).slice(0, 8);
+    $("shopFreq").innerHTML = freq.length && !state.store ? `<span class="hint">Často:</span>` + freq.map(f =>
+      `<button type="button" class="chip" data-add-title="${esc(f.title)}" data-add-cat="${esc(f.category || "")}">＋ ${esc(f.title)}</button>`).join("") : "";
+    const allOpen = new Set(state.shop.filter(i => !i.done).map(i => keyOf(i.title)));
+    const low = state.low.filter(f => !allOpen.has(keyOf(f.title)));
+    $("shopLow").innerHTML = low.length && !state.store ? `<div class="card low" style="padding:10px 12px">
+        <div class="row" style="justify-content:space-between"><b>🔄 Asi dochází</b><button type="button" class="ghost sm" id="lowAll">＋ Přidat vše</button></div>
+        <div class="sugg" style="margin:8px 0 0">${low.map(f => `<button type="button" class="chip" data-add-title="${esc(f.title)}" data-add-cat="${esc(f.category || "")}" title="naposledy před ${f.days_since} dny, obvykle á ${fmtNum(Number(f.avg_days))} dne">＋ ${esc(f.title)}</button>`).join("")}</div>
+      </div>` : "";
   }
+
   function toggleShop(id){
     const i = state.shop.find(x => x.id === id); if (!i) return;
     haptic();
-    const done = !i.done, wasOpen = state.shop.filter(x => !x.done).length;
+    const done = !i.done, lid = listOfItem(i);
+    const wasOpen = listItems(lid).filter(x => !x.done).length;
     mutate({ table: "shopping_items", type: "update", ids: [id], values: { done } });
+    if (state.trip && state.trip.listId === lid){ state.trip.bought = Math.max(0, state.trip.bought + (done ? 1 : -1)); writeJSON(LS.trip, state.trip); }
     if (done && wasOpen === 1){ confetti(); toast("Nakoupeno 🎉"); }
   }
-  function addShopItems(items){
-    const now = Date.now();
-    const rows = items.map((x, n) => ({ id: uuid(), title: x.title, qty: x.qty || null, category: x.category || guessCategory(x.title),
-      done: false, created_by: state.user.id, created_at: new Date(now + n).toISOString() }));
-    if (rows.length) mutate({ table: "shopping_items", type: "insert", values: rows });
-    const hist = readJSON(LS.shopHist, []);
-    for (const r of rows){ const i = hist.findIndex(t => t.toLowerCase() === r.title.toLowerCase()); if (i >= 0) hist.splice(i, 1); hist.unshift(r.title); }
-    writeJSON(LS.shopHist, hist.slice(0, 150));
-    return rows.length;
-  }
+
+  $("shopLists").addEventListener("click", (e) => {
+    if (e.target.closest("[data-list-new]")) return openListSheet(null);
+    const b = e.target.closest("[data-list]"); if (!b) return;
+    state.listId = b.dataset.list; localStorage.setItem(LS.listId, state.listId); renderShop();
+  });
+  function addSuggestion(title, cat){ reportAdd(addShopItems([{ title, category: CAT_LABEL[cat] ? cat : null }])); }
+  for (const id of ["shopFreq", "shopLow"]) $(id).addEventListener("click", (e) => {
+    if (e.target.id === "lowAll"){
+      const allOpen = new Set(state.shop.filter(i => !i.done).map(i => keyOf(i.title)));
+      const low = state.low.filter(f => !allOpen.has(keyOf(f.title)));
+      return reportAdd(addShopItems(low.map(f => ({ title: f.title, category: CAT_LABEL[f.category] ? f.category : null }))));
+    }
+    const b = e.target.closest("[data-add-title]"); if (b) addSuggestion(b.dataset.addTitle, b.dataset.addCat);
+  });
   $("shopList").addEventListener("click", (e) => {
     const ed = e.target.closest("[data-shop-edit]");
     if (ed) return openShopSheet(ed.dataset.shopEdit);
@@ -1594,37 +1869,185 @@ const APP_VERSION = "4.0.0";
     if (t) return toggleShop(t.dataset.shopToggle);
     if (e.target.id === "toggleBought"){ state.showBought = !state.showBought; renderShop(); }
     if (e.target.id === "clearBought"){
-      const ids = state.shop.filter(i => i.done).map(i => i.id);
+      const ids = listItems(currentList().id).filter(i => i.done).map(i => i.id);
       if (ids.length) deleteWithUndo("shopping_items", ids, `Smazáno ${ids.length} koupených`);
     }
   });
-  $("shopForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const title = $("shTitle").value.trim(); if (!title) return;
-    addShopItems([{ title, qty: $("shQty").value.trim() || null }]);
+  function submitShopText(text){
+    const parts = splitShopInput(text).map(parseShopLine).filter(x => x.title);
+    if (!parts.length) return;
+    const qty = $("shQty").value.trim();
+    if (parts.length === 1 && qty) parts[0].qty = qty;
+    reportAdd(addShopItems(parts));
     $("shTitle").value = ""; $("shQty").value = "";
     $("shTitle").focus();
+  }
+  $("shopForm").addEventListener("submit", (e) => { e.preventDefault(); submitShopText($("shTitle").value); });
+  $("shTitle").addEventListener("paste", (e) => {
+    const text = e.clipboardData?.getData("text") || "";
+    if (!/\n/.test(text.trim())) return;
+    e.preventDefault(); submitShopText(text);
   });
 
+  // sdílení
+  $("shareBtn").addEventListener("click", async () => {
+    const list = currentList();
+    const open = listItems(list.id).filter(i => !i.done);
+    if (!open.length) return toast("Seznam je prázdný");
+    const line = (i) => `• ${i.title}${i.qty ? ` (${i.qty})` : ""}`;
+    const urgent = open.filter(i => i.urgent);
+    const parts = [`${list.emoji} ${list.name}`];
+    if (urgent.length) parts.push("🔴 Nutně:\n" + urgent.map(line).join("\n"));
+    for (const k of catOrder(list)){
+      const its = open.filter(i => !i.urgent && catOf(i) === k);
+      if (its.length) parts.push(`${CAT_LABEL[k]}:\n` + its.map(line).join("\n"));
+    }
+    const text = parts.join("\n\n");
+    try {
+      if (navigator.share){ await navigator.share({ title: `${list.name} – nákup`, text }); return; }
+      await navigator.clipboard.writeText(text); toast("Seznam zkopírován – vlož ho do zprávy");
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+      try { await navigator.clipboard.writeText(text); toast("Seznam zkopírován – vlož ho do zprávy"); }
+      catch { prompt("Zkopíruj seznam:", text); }
+    }
+  });
+
+  // ---------- úprava položky (+ cena, poznámka, fotka)
+  const photoUrls = new Map();
+  async function photoUrl(path){
+    if (!path) return null;
+    const hit = photoUrls.get(path); if (hit && hit.exp > Date.now()) return hit.url;
+    const { data, error } = await sb.storage.from("shop-photos").createSignedUrl(path, 3600);
+    if (error || !data?.signedUrl) return null;
+    photoUrls.set(path, { url: data.signedUrl, exp: Date.now() + 3300e3 });
+    return data.signedUrl;
+  }
+  function removePhotos(paths){
+    const p = paths.filter(Boolean); if (!p.length || !navigator.onLine) return;
+    sb.storage.from("shop-photos").remove(p).catch(() => {});
+  }
+  async function renderPhotoBox(i){
+    $("sePhotoDel").classList.toggle("hidden", !i?.photo);
+    $("sePhotoImg").classList.add("hidden");
+    if (!i?.photo) return;
+    const url = navigator.onLine ? await photoUrl(i.photo) : null;
+    if (url && state.editShopId === i.id){ $("sePhotoImg").src = url; $("sePhotoImg").classList.remove("hidden"); }
+  }
   function openShopSheet(id){
     const i = state.shop.find(x => x.id === id); if (!i) return;
     state.editShopId = id;
     $("seTitle").value = i.title; $("seQty").value = i.qty || ""; $("seCat").value = catOf(i);
+    $("seList").innerHTML = sortedLists().map(l => `<option value="${esc(l.id)}">${esc(l.emoji)} ${esc(l.name)}</option>`).join("");
+    $("seList").value = listOfItem(i);
+    $("seUrgent").checked = !!i.urgent;
+    $("sePrice").value = i.price != null ? String(i.price).replace(".", ",") : "";
+    $("seNote").value = i.note || "";
+    renderPhotoBox(i);
     openSheet("shopSheet", "ssH");
   }
   $("shopEditForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = $("seTitle").value.trim(); if (!title || !state.editShopId) return;
-    mutate({ table: "shopping_items", type: "update", ids: [state.editShopId],
-             values: { title, qty: $("seQty").value.trim() || null, category: $("seCat").value } });
+    const pr = $("sePrice").value.trim().replace(/\s|kč/gi, "").replace(",", ".");
+    if (pr && !(Number(pr) >= 0 && Number(pr) < 1e6)) return toast("Cena musí být číslo");
+    mutate({ table: "shopping_items", type: "update", ids: [state.editShopId], values: {
+      title, qty: $("seQty").value.trim() || null, category: $("seCat").value, list_id: $("seList").value,
+      urgent: $("seUrgent").checked, price: pr ? Math.round(Number(pr) * 100) / 100 : null, note: $("seNote").value.trim() || null } });
     closeSheet("shopSheet");
   });
   $("seDelete").addEventListener("click", () => {
     const id = state.editShopId; closeSheet("shopSheet");
     if (id) deleteWithUndo("shopping_items", [id], "Smazáno");
   });
+  async function compressImage(file){
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((res) => c.toBlob(res, "image/jpeg", 0.8));
+  }
+  $("sePhotoFile").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0]; e.target.value = "";
+    const i = state.shop.find(x => x.id === state.editShopId);
+    if (!file || !i) return;
+    if (!navigator.onLine) return toast("Fotka jde přidat jen online");
+    $("sePhotoBtn").textContent = "⏳ Nahrávám…";
+    try {
+      const blob = await compressImage(file);
+      if (!blob) throw new Error("komprese");
+      const path = `${i.id}/${uuid()}.jpg`;
+      const { error } = await sb.storage.from("shop-photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+      if (error) throw error;
+      const old = i.photo;
+      mutate({ table: "shopping_items", type: "update", ids: [i.id], values: { photo: path } });
+      if (old) removePhotos([old]);
+      renderPhotoBox(i); toast("Fotka uložena");
+    } catch (err) { console.error(err); toast("Fotku se nepodařilo nahrát"); }
+    finally { $("sePhotoBtn").textContent = "📷 Fotka"; }
+  });
+  $("sePhotoBtn").addEventListener("click", () => $("sePhotoFile").click());
+  $("sePhotoDel").addEventListener("click", () => {
+    const i = state.shop.find(x => x.id === state.editShopId); if (!i?.photo) return;
+    const old = i.photo;
+    mutate({ table: "shopping_items", type: "update", ids: [i.id], values: { photo: null } });
+    removePhotos([old]); renderPhotoBox(i);
+  });
 
-  // režim „Jsem v obchodě“: větší položky, displej nezhasne
+  // ---------- seznamy (obchody)
+  let sheetCatOrder = [], sheetEmoji = "🛒";
+  function renderListSheet(){
+    $("lsEmoji").innerHTML = LIST_EMOJI.map(e => `<button type="button" data-emoji="${e}" aria-pressed="${e === sheetEmoji}" aria-label="Ikona ${e}">${e}</button>`).join("");
+    $("lsCats").innerHTML = sheetCatOrder.map((k, i) => `<div class="cat-row"><span>${CAT_LABEL[k]}</span>
+      <button type="button" class="x" data-cat-move="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="Posunout výš: ${CAT_LABEL[k]}">↑</button>
+      <button type="button" class="x" data-cat-move="${i}" data-dir="1" ${i === sheetCatOrder.length - 1 ? "disabled" : ""} aria-label="Posunout níž: ${CAT_LABEL[k]}">↓</button></div>`).join("");
+  }
+  function openListSheet(id){
+    const l = id ? state.lists.find(x => x.id === id) || (id === DEFAULT_LIST ? currentList() : null) : null;
+    state.editListId = l ? l.id : null;
+    $("lsH").textContent = l ? "Upravit seznam" : "Nový seznam";
+    $("lsName").value = l?.name || "";
+    sheetEmoji = l?.emoji || "🛒"; sheetCatOrder = catOrder(l);
+    $("lsDelete").classList.toggle("hidden", !l || l.id === DEFAULT_LIST);
+    renderListSheet();
+    openSheet("listSheet", l ? "lsH" : "lsName");
+  }
+  $("listEditBtn").addEventListener("click", () => openListSheet(currentList().id));
+  $("lsEmoji").addEventListener("click", (e) => { const b = e.target.closest("[data-emoji]"); if (b){ sheetEmoji = b.dataset.emoji; renderListSheet(); } });
+  $("lsCats").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat-move]"); if (!b) return;
+    const i = Number(b.dataset.catMove), j = i + Number(b.dataset.dir);
+    if (j < 0 || j >= sheetCatOrder.length) return;
+    [sheetCatOrder[i], sheetCatOrder[j]] = [sheetCatOrder[j], sheetCatOrder[i]];
+    renderListSheet();
+    $("lsCats").querySelector(`[data-cat-move="${j}"][data-dir="${b.dataset.dir}"]`)?.focus();
+  });
+  $("listForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("lsName").value.trim(); if (!name) return;
+    const values = { name, emoji: sheetEmoji, cat_order: sheetCatOrder };
+    if (state.editListId && state.lists.some(l => l.id === state.editListId)){
+      mutate({ table: "shopping_lists", type: "update", ids: [state.editListId], values });
+    } else {
+      const id = state.editListId === DEFAULT_LIST ? DEFAULT_LIST : uuid();
+      const position = Math.max(0, ...state.lists.map(l => l.position || 0)) + (id === DEFAULT_LIST ? 0 : 1);
+      mutate({ table: "shopping_lists", type: "insert", values: { id, ...values, position, created_by: state.user.id, created_at: new Date().toISOString() } });
+      state.listId = id; localStorage.setItem(LS.listId, id);
+    }
+    closeSheet("listSheet"); renderShop();
+  });
+  $("lsDelete").addEventListener("click", () => {
+    const id = state.editListId; if (!id || id === DEFAULT_LIST) return;
+    const n = listItems(id).length;
+    if (!confirm(`Smazat seznam${n ? ` i s ${czItems(n)}` : ""}? Nejde to vrátit.`)) return;
+    removePhotos(listItems(id).map(i => i.photo));
+    mutate({ table: "shopping_lists", type: "delete", ids: [id] });
+    state.shop = state.shop.filter(i => listOfItem(i) !== id); saveCache();
+    state.listId = DEFAULT_LIST; localStorage.setItem(LS.listId, DEFAULT_LIST);
+    closeSheet("listSheet"); renderShop(); toast("Seznam smazán");
+  });
+
+  // ---------- „Jdu nakupovat“ → režim obchodu → konec nákupu s útratou
   let wakeLock = null;
   async function requestWakeLock(){
     try { if ("wakeLock" in navigator && !document.hidden) wakeLock = await navigator.wakeLock.request("screen"); } catch { /* nepodporováno */ }
@@ -1632,20 +2055,65 @@ const APP_VERSION = "4.0.0";
   function setStoreMode(on){
     state.store = on;
     document.body.classList.toggle("store", on);
-    $("storeBtn").setAttribute("aria-pressed", on);
-    $("storeBtn").textContent = on ? "🏪 V obchodě – ukončit" : "🏪 Jsem v obchodě";
-    if (on){ requestWakeLock(); if (!("wakeLock" in navigator)) toast("Telefon nepodporuje držení displeje"); }
-    else { wakeLock?.release().catch(() => {}); wakeLock = null; }
+    if (on) requestWakeLock(); else { wakeLock?.release().catch(() => {}); wakeLock = null; }
     renderShop();
   }
-  $("storeBtn").addEventListener("click", () => setStoreMode(!state.store));
+  const pingEnabled = () => localStorage.getItem(LS.ping) !== "0";
+  async function sendPing(kind, listId, count){
+    if (!pingEnabled() || !navigator.onLine) return;
+    const { data, error } = await sb.rpc("shopping_ping", { p_kind: kind, p_list: listId, p_count: count });
+    if (error){ console.error(error); return; }
+    if (kind === "going") toast(data === "sent:0" ? "Druhý nemá nastavené upozornění (ntfy)" : data === "ratelimited" ? "Zpráva už odešla před chvílí" : "📣 Dali jsme vědět, že jdeš nakupovat");
+  }
+  function startTrip(){
+    const list = currentList();
+    state.trip = { listId: list.id, startedAt: new Date().toISOString(), bought: 0 };
+    writeJSON(LS.trip, state.trip);
+    setStoreMode(true);
+    if (!("wakeLock" in navigator)) toast("Telefon nepodporuje držení displeje");
+    sendPing("going", list.id, 0);
+  }
+  function finishTrip(total){
+    const t = state.trip; if (!t) return setStoreMode(false);
+    if (t.bought > 0){
+      mutate({ table: "shopping_trips", type: "insert", values: { id: uuid(), list_id: t.listId, total, items: t.bought,
+        started_at: t.startedAt, finished_at: new Date().toISOString(), created_by: state.user.id, created_at: new Date().toISOString() } });
+      sendPing("done", t.listId, t.bought);
+    }
+    state.trip = null; localStorage.removeItem(LS.trip);
+    setStoreMode(false);
+    loadSuggestions();
+  }
+  $("storeBtn").addEventListener("click", () => {
+    if (!state.store) return startTrip();
+    if (!state.trip?.bought) return finishTrip(null);
+    $("tripText").textContent = `Koupeno: ${czItems(state.trip.bought)}. Kolik nákup stál?`;
+    $("tripTotal").value = "";
+    openSheet("tripSheet", "tripTotal");
+  });
+  $("tripForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("tripTotal").value.trim().replace(/\s|kč/gi, "").replace(",", ".");
+    if (v && !(Number(v) >= 0 && Number(v) < 1e6)) return toast("Částka musí být číslo");
+    closeSheet("tripSheet"); finishTrip(v ? Math.round(Number(v) * 100) / 100 : null);
+    toast(v ? `Nákup uložen (${money(Number(v))})` : "Nákup ukončen");
+  });
+  $("tripSkip").addEventListener("click", () => { closeSheet("tripSheet"); finishTrip(null); toast("Nákup ukončen"); });
 
-  // šablony
+  async function loadSuggestions(){
+    if (!navigator.onLine || !state.started) return;
+    const [fq, lw] = await Promise.all([sb.rpc("shopping_frequent", { p_limit: 16 }), sb.rpc("shopping_running_low", { p_limit: 10 })]);
+    if (!fq.error) state.frequent = fq.data || [];
+    if (!lw.error) state.low = lw.data || [];
+    saveCache(); renderShop();
+  }
+
+  // ---------- šablony
   function renderTemplates(){
-    const openTitles = new Set(state.shop.filter(i => !i.done).map(i => i.title.toLowerCase()));
+    const openTitles = new Set(listItems(currentList().id).filter(i => !i.done).map(i => keyOf(i.title)));
     $("tplList").innerHTML = state.templates.length ? [...state.templates].sort((a,b) => a.name.localeCompare(b.name, "cs")).map(t => {
       const items = Array.isArray(t.items) ? t.items : [];
-      const missing = items.filter(x => !openTitles.has(String(x.title).toLowerCase())).length;
+      const missing = items.filter(x => !openTitles.has(keyOf(x.title))).length;
       return `<div class="tpl">
         <div class="grow"><div style="font-weight:600">${esc(t.name)}</div>
           <div class="hint">${esc(items.map(x => x.title).slice(0, 6).join(", "))}${items.length > 6 ? "…" : ""}</div></div>
@@ -1659,10 +2127,10 @@ const APP_VERSION = "4.0.0";
     const a = e.target.closest("[data-tpl-add]");
     if (a){
       const t = state.templates.find(x => x.id === a.dataset.tplAdd); if (!t) return;
-      const openTitles = new Set(state.shop.filter(i => !i.done).map(i => i.title.toLowerCase()));
-      const n = addShopItems((t.items || []).filter(x => x && x.title && !openTitles.has(String(x.title).toLowerCase()))
+      const openTitles = new Set(listItems(currentList().id).filter(i => !i.done).map(i => keyOf(i.title)));
+      const res = addShopItems((t.items || []).filter(x => x && x.title && !openTitles.has(keyOf(x.title)))
         .map(x => ({ title: String(x.title).slice(0, 200), qty: x.qty ? String(x.qty).slice(0, 30) : null, category: CAT_LABEL[x.category] ? x.category : null })));
-      closeSheet("tplSheet"); toast(`Přidáno ${n} položek ze šablony „${t.name}“`);
+      closeSheet("tplSheet"); reportAdd(res, ` ze šablony „${t.name}“`);
       return;
     }
     const d = e.target.closest("[data-tpl-del]");
@@ -1671,10 +2139,62 @@ const APP_VERSION = "4.0.0";
   $("tplForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const name = $("tplName").value.trim(); if (!name) return;
-    const items = state.shop.filter(i => !i.done).map(i => ({ title: i.title, qty: i.qty || null, category: catOf(i) }));
-    if (!items.length) return toast("Nákupní seznam je prázdný – není co uložit");
+    const items = listItems(currentList().id).filter(i => !i.done).map(i => ({ title: i.title, qty: i.qty || null, category: catOf(i) }));
+    if (!items.length) return toast("Seznam je prázdný – není co uložit");
     mutate({ table: "shopping_templates", type: "insert", values: { id: uuid(), name, items, created_by: state.user.id, created_at: new Date().toISOString() } });
-    $("tplName").value = ""; toast(`Šablona „${name}“ uložena (${items.length} položek)`);
+    $("tplName").value = ""; toast(`Šablona „${name}“ uložena (${czItems(items.length)})`);
+  });
+
+  // ---------- recepty
+  function renderRecipes(){
+    $("rcList").innerHTML = state.recipes.length ? [...state.recipes].sort((a, b) => a.name.localeCompare(b.name, "cs")).map(r => {
+      const items = Array.isArray(r.items) ? r.items : [];
+      const opts = Array.from({ length: 12 }, (_, k) => k + 1).concat(r.servings > 12 ? [r.servings] : [])
+        .map(n => `<option value="${n}" ${n === r.servings ? "selected" : ""}>${n} ${n === 1 ? "porce" : n <= 4 ? "porce" : "porcí"}</option>`).join("");
+      return `<div class="tpl">
+        <div class="grow"><button type="button" class="linklike" data-rc-edit="${esc(r.id)}">${esc(r.name)}</button>
+          <div class="hint">${esc(items.map(x => x.title).slice(0, 5).join(", "))}${items.length > 5 ? "…" : ""}</div></div>
+        <select data-rc-serv="${esc(r.id)}" aria-label="Počet porcí pro ${esc(r.name)}" style="min-height:40px;padding:0 8px">${opts}</select>
+        <button type="button" class="btn sm" data-rc-add="${esc(r.id)}" aria-label="Přidat ${esc(r.name)} do nákupu">＋</button>
+      </div>`;
+    }).join("") : `<p class="hint">Zatím žádné recepty. Přidej první tlačítkem níže.</p>`;
+  }
+  $("recipeBtn").addEventListener("click", () => { renderRecipes(); openSheet("recipesSheet", "rcH"); });
+  $("rcNew").addEventListener("click", () => openRecipeSheet(null));
+  $("rcList").addEventListener("click", (e) => {
+    const ed = e.target.closest("[data-rc-edit]"); if (ed) return openRecipeSheet(ed.dataset.rcEdit);
+    const a = e.target.closest("[data-rc-add]"); if (!a) return;
+    const r = state.recipes.find(x => x.id === a.dataset.rcAdd); if (!r) return;
+    const want = Number($("rcList").querySelector(`[data-rc-serv="${CSS.escape(r.id)}"]`)?.value || r.servings);
+    const f = want / (r.servings || 1);
+    const res = addShopItems((r.items || []).filter(x => x?.title).map(x => ({ title: String(x.title).slice(0, 200), qty: scaleQty(x.qty, f) })));
+    closeSheet("recipesSheet"); reportAdd(res, ` (${r.name} pro ${want})`);
+  });
+  function openRecipeSheet(id){
+    const r = id ? state.recipes.find(x => x.id === id) : null;
+    state.editRecipeId = r ? r.id : null;
+    $("reH").textContent = r ? "Upravit recept" : "Nový recept";
+    $("reName").value = r?.name || ""; $("reServ").value = r?.servings || 4;
+    $("reItems").value = (r?.items || []).map(x => `${x.qty ? x.qty + " " : ""}${x.title}`).join("\n");
+    $("reNote").value = r?.note || "";
+    $("reDelete").classList.toggle("hidden", !r);
+    if ($("recipesSheet").open) closeSheet("recipesSheet");
+    openSheet("recipeSheet", r ? "reH" : "reName");
+  }
+  $("recipeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("reName").value.trim(); if (!name) return;
+    const servings = Math.min(50, Math.max(1, Math.round(Number($("reServ").value) || 4)));
+    const items = $("reItems").value.split("\n").map(parseShopLine).filter(x => x.title).slice(0, 100).map(({ title, qty }) => ({ title, qty }));
+    if (!items.length) return toast("Přidej aspoň jednu ingredienci");
+    const values = { name, servings, items, note: $("reNote").value.trim() || null };
+    if (state.editRecipeId) mutate({ table: "recipes", type: "update", ids: [state.editRecipeId], values });
+    else mutate({ table: "recipes", type: "insert", values: { id: uuid(), ...values, created_by: state.user.id, created_at: new Date().toISOString() } });
+    closeSheet("recipeSheet"); renderRecipes(); openSheet("recipesSheet", "rcH");
+  });
+  $("reDelete").addEventListener("click", () => {
+    const id = state.editRecipeId; closeSheet("recipeSheet");
+    if (id) deleteWithUndo("recipes", [id], "Recept smazán");
   });
 
   /* =====================================================================
@@ -1691,6 +2211,24 @@ const APP_VERSION = "4.0.0";
         <span class="bar"><i style="width:${Math.round(v / max * 100)}%;background:${esc(c)}"></i></span><b>${v}</b></div>`).join("")
       : `<p class="hint">Tento týden zatím nic hotového. Hurá do toho 💪</p>`;
   }
+  function renderSpend(){
+    const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
+    const monthKey = (d) => d.getFullYear() * 12 + d.getMonth();
+    const cur = y * 12 + mo;
+    const sumFor = (k) => state.trips.filter(t => t.total != null && monthKey(new Date(t.finished_at)) === k).reduce((s, t) => s + Number(t.total), 0);
+    const tripsThis = state.trips.filter(t => monthKey(new Date(t.finished_at)) === cur);
+    const withTotal = state.trips.filter(t => t.total != null);
+    if (!state.trips.length){ $("spend").innerHTML = `<p class="hint">Zatím žádný nákup. Ukonči nákup tlačítkem „✅ Konec nákupu“ a zadej částku.</p>`; return; }
+    const months = Array.from({ length: 6 }, (_, i) => cur - 5 + i).map(k => [k, sumFor(k)]);
+    const max = Math.max(1, ...months.map(m => m[1]));
+    $("spend").innerHTML = `<div class="kpi">
+        <div><span class="hint">Tento měsíc</span><b>${money(sumFor(cur))}</b><span class="hint">${tripsThis.length}× nákup</span></div>
+        <div><span class="hint">Minulý měsíc</span><b>${money(sumFor(cur - 1))}</b></div>
+        <div><span class="hint">Průměr na nákup</span><b>${withTotal.length ? money(Math.round(withTotal.reduce((s, t) => s + Number(t.total), 0) / withTotal.length)) : "–"}</b></div>
+      </div>
+      <div class="month-bars" aria-label="Útrata za posledních 6 měsíců">${months.map(([k, v]) =>
+        `<div title="${money(v)}"><span>${v ? Math.round(v / 100) / 10 + " tis." : ""}</span><i style="height:${Math.round(v / max * 70)}px"></i><span>${MESICE[k % 12].slice(0, 3)}</span></div>`).join("")}</div>`;
+  }
   function icalUrl(){ const t = me()?.ical_token; return t ? `${SUPABASE_URL}/rest/v1/rpc/ics?token=${t}&apikey=${SUPABASE_KEY}` : ""; }
   function renderMore(){
     const m = me();
@@ -1703,10 +2241,11 @@ const APP_VERSION = "4.0.0";
       $("nChanges").checked = m.notify_changes !== false;
       $("nNag").checked = m.nag_red !== false;
     }
+    $("nPing").checked = localStorage.getItem(LS.ping) !== "0";
     const url = icalUrl();
     $("icalUrl").textContent = url || "Odkaz se objeví po připojení.";
     $("icalApple").href = url ? url.replace(/^https:/, "webcal:") : "#";
-    renderInstall(); renderStats();
+    renderInstall(); renderStats(); renderSpend();
   }
   function renderInstall(){
     const standalone = isStandalone();
@@ -1765,6 +2304,7 @@ const APP_VERSION = "4.0.0";
     await loadMembers(); renderMore(); if (okMsg) toast(okMsg);
     return true;
   }
+  $("nPing").addEventListener("change", () => localStorage.setItem(LS.ping, $("nPing").checked ? "1" : "0"));
   $("ntfyForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const topic = $("nTopic").value.trim();
@@ -1810,9 +2350,9 @@ const APP_VERSION = "4.0.0";
   });
 
   // záloha
-  const BACKUP_TABLES = ["tasks", "events", "shopping_items", "shopping_templates"];
+  const BACKUP_TABLES = ["tasks", "events", "shopping_lists", "shopping_items", "shopping_templates", "recipes", "shopping_trips"];
   $("backupBtn").addEventListener("click", async () => {
-    const data = { tasks: state.tasks, events: state.events, shopping_items: state.shop, shopping_templates: state.templates };
+    const data = Object.fromEntries(BACKUP_TABLES.map(t => [t, state[KEY_OF[t]]]));
     if (navigator.onLine){
       const res = await Promise.all(BACKUP_TABLES.map(t => sb.from(t).select("*")));
       if (res.every(r => !r.error)) BACKUP_TABLES.forEach((t, i) => { data[t] = res[i].data; });
@@ -1836,7 +2376,7 @@ const APP_VERSION = "4.0.0";
     });
     const total = plan.reduce((n, [, rows]) => n + rows.length, 0);
     if (!total) return toast("V záloze není nic, co by chybělo");
-    const labels = { tasks: "úkolů", events: "událostí", shopping_items: "položek nákupu", shopping_templates: "šablon" };
+    const labels = { tasks: "úkolů", events: "událostí", shopping_lists: "seznamů", shopping_items: "položek nákupu", shopping_templates: "šablon", recipes: "receptů", shopping_trips: "nákupů" };
     if (!confirm("Obnovit ze zálohy?\n" + plan.filter(p => p[1].length).map(([t, r]) => `• ${r.length} ${labels[t]}`).join("\n"))) return;
     for (const [t, rows] of plan) for (let i = 0; i < rows.length; i += 200) mutate({ table: t, type: "insert", values: rows.slice(i, i + 200) });
     toast(`Obnoveno ${total} položek`);
@@ -2038,6 +2578,8 @@ const APP_VERSION = "4.0.0";
     });
   }
 
+  if (bootFromCache){ showApp(); fillSelects(); renderAll(); }
+
   /* ---------- úvodní záložka a zkratky z ikony ---------- */
   const params = new URLSearchParams(location.search);
   const startTab = params.get("tab"), action = params.get("action");
@@ -2045,6 +2587,7 @@ const APP_VERSION = "4.0.0";
   setTab(startTab || (action === "new-task" ? "tasks" : localStorage.getItem(LS.tab)) || "tasks");
   if (startTab === "cal"){ state.month = firstOfMonth(new Date()); selectDay(ymd(new Date())); }
   if (action === "new-task" && state.user) openTaskSheet(null);
+  if (state.trip && state.user) setStoreMode(true);
 })();
 </script>
 </body>
